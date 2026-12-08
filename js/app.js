@@ -119,7 +119,7 @@ const followers = uid => allFollows().filter(f => f.to === uid).length;
 const followingCount = uid => allFollows().filter(f => f.from === uid).length;
 const isDemo = id => !!userById(id).demo;
 const mySaved = () => new Set(S.saved[S.session] || []);
-const myTaste = () => (S.taste[S.session] ||= { games: {}, cats: {} });
+const myTaste = () => { const t = (S.taste[S.session] ||= { games: {}, cats: {} }); t.tags ||= {}; return t; };
 
 
 /* ================= starter content =================
@@ -265,14 +265,18 @@ function learn(c, amount) {
   const t = myTaste();
   t.games[c.game] = Math.max(-5, Math.min(40, (t.games[c.game] || 0) + amount));
   t.cats[c.cat] = Math.max(-5, Math.min(40, (t.cats[c.cat] || 0) + amount * .7));
+  // genres and tags too, so liking one shooter also brings other shooters
+  for (const tg of (gameById(c.game).tags || []).slice(0, 4)) t.tags[tg] = Math.max(-5, Math.min(30, (t.tags[tg] || 0) + amount * .35));
   save.taste(); renderTaste();
 }
 const hypeScore = c => (c.hypes || []).reduce((s, h) => s + Math.exp(-(Date.now() - h.at) / (48 * 36e5)), 0);
 const SESSION = Math.floor(Math.random() * 1e9);
 function forYou(list) {
   const t = myTaste(), now = Date.now();
-  const score = c => (t.games[c.game] || 0) * .6 + (t.cats[c.cat] || 0) * .45 + hypeScore(c) * 3 + Math.min(4, Math.log10(1 + likeCount(c)))
-    + (isFollowing(S.session, c.uid) ? 1.5 : 0) + 2.5 * Math.exp(-(now - c.created) / 1000 / 3600 / 48) + (hash(c.id + ":" + SESSION) % 1000) / 1000 * 2.2;
+  const tagScore = g => Math.max(-3, Math.min(8, (g.tags || []).slice(0, 4).reduce((s, tg) => s + (t.tags[tg] || 0), 0) * .25));
+  const pop = g => g.rank != null ? Math.max(0, 1.8 - g.rank / 110) : 0;  // big games the community plays most get a small head start
+  const score = c => { const g = gameById(c.game); return (t.games[c.game] || 0) * .6 + (t.cats[c.cat] || 0) * .45 + tagScore(g) + pop(g) + hypeScore(c) * 3 + Math.min(4, Math.log10(1 + likeCount(c)))
+    + (isFollowing(S.session, c.uid) ? 1.5 : 0) + 2.5 * Math.exp(-(now - c.created) / 1000 / 3600 / 48) + (hash(c.id + ":" + SESSION) % 1000) / 1000 * 2.2; };
   const pool = list.map(c => ({ c, s: score(c) })).sort((a, b) => b.s - a.s).map(x => x.c), out = [];
   while (pool.length) { const l = out[out.length - 1], l2 = out[out.length - 2]; let i = pool.findIndex(c => !l || (c.game !== l.game && (!l2 || c.game !== l2.game))); if (i < 0) i = 0; out.push(pool.splice(i, 1)[0]); }
   return out;
