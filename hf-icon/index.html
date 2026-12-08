@@ -5,32 +5,47 @@
     <meta name="viewport" content="width=2048, height=1024" />
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body { width: 2048px; height: 1024px; overflow: hidden; background: #7a2ff0; }
+      html, body { width: 2048px; height: 1024px; overflow: hidden; background: #000; }
       #root { position: relative; width: 2048px; height: 1024px; display: flex; }
-      /* Full-bleed square: iOS and Android round the corners themselves, so no border, no shadow, no corner of our own. */
-      .tile { position: relative; width: 1024px; height: 1024px; overflow: hidden;
-        background: linear-gradient(145deg, #a66bff 0%, #9146ff 45%, #6f28e6 100%); }
-      .tile::before { content: ""; position: absolute; inset: 0;
-        background: radial-gradient(70% 55% at 30% 18%, rgba(255,255,255,.22), transparent 70%); }
-      .tile svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-      .any svg { width: 600px; height: 600px; }
-      .mask svg { width: 470px; height: 470px; } /* maskable: stays inside the 80% safe zone */
+      .tile { position: relative; width: 1024px; height: 1024px; overflow: hidden; }
+      .tile svg { position: absolute; inset: 0; width: 1024px; height: 1024px; }
     </style>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="2048" data-height="1024" data-no-timeline>
-      <div class="tile any">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <defs><filter id="s1" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.2" stdDeviation="2.6" flood-color="#2a0a5e" flood-opacity=".35"/></filter></defs>
-          <path d="M37 26 L76 50 L37 74 Z" fill="#fff" stroke="#fff" stroke-width="11" stroke-linejoin="round" filter="url(#s1)"/>
-        </svg>
-      </div>
-      <div class="tile mask">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <defs><filter id="s2" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.2" stdDeviation="2.6" flood-color="#2a0a5e" flood-opacity=".35"/></filter></defs>
-          <path d="M37 26 L76 50 L37 74 Z" fill="#fff" stroke="#fff" stroke-width="11" stroke-linejoin="round" filter="url(#s2)"/>
-        </svg>
-      </div>
+      <svg width="0" height="0" style="position:absolute">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#211a30"/><stop offset="1" stop-color="#0a090d"/></linearGradient>
+          <radialGradient id="glow" cx=".5" cy=".52" r=".5"><stop offset="0" stop-color="#9146ff" stop-opacity=".5"/><stop offset=".7" stop-color="#9146ff" stop-opacity=".08"/><stop offset="1" stop-color="#9146ff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="mark" x1=".15" y1=".1" x2=".85" y2=".95"><stop offset="0" stop-color="#e2ccff"/><stop offset=".45" stop-color="#9b5cff"/><stop offset="1" stop-color="#ff4d9d"/></linearGradient>
+          <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <filter id="halo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="28"/></filter>
+          <!-- le signe : une boucle ouverte en haut (respawn) qui finit en flèche, autour d'un bouton lecture (le clip) -->
+          <g id="sign">
+            <path d="M592.5 270.3 A260 260 0 1 1 431.5 270.3" fill="none" stroke-width="88" stroke-linecap="round"/>
+            <path d="M507.7 239.4 L393.3 193.2 L443.8 345.0 Z" stroke-width="30" stroke-linejoin="round"/>
+            <path d="M462 424 L462 600 L608 512 Z" stroke-width="44" stroke-linejoin="round"/>
+          </g>
+        </defs>
+      </svg>
+
+      <!-- icône normale -->
+      <div class="tile"><svg viewBox="0 0 1024 1024">
+        <rect width="1024" height="1024" fill="url(#bg)"/>
+        <rect width="1024" height="1024" fill="url(#glow)"/>
+        <use href="#sign" fill="#9146ff" stroke="#9146ff" filter="url(#halo)" opacity=".75"/>
+        <use href="#sign" fill="url(#mark)" stroke="url(#mark)"/>
+      </svg></div>
+
+      <!-- version « masquable » Android : le signe réduit pour rester dans la zone sûre -->
+      <div class="tile"><svg viewBox="0 0 1024 1024">
+        <rect width="1024" height="1024" fill="url(#bg)"/>
+        <rect width="1024" height="1024" fill="url(#glow)"/>
+        <g transform="translate(512 512) scale(.78) translate(-512 -512)">
+          <use href="#sign" fill="#9146ff" stroke="#9146ff" filter="url(#halo)" opacity=".75"/>
+          <use href="#sign" fill="url(#mark)" stroke="url(#mark)"/>
+        </g>
+      </svg></div>
     </div>
   </body>
 </html>

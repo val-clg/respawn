@@ -1106,7 +1106,7 @@ function needGate() {
 }
 function renderGate() {
   const step = (txt, ic, pulse) => `<li><span class="n"></span><span>${txt}</span>${ic ? `<span class="ic ${pulse ? "pulse" : ""}">${ic}</span>` : ""}</li>`;
-  const appIcon = `<img src="assets/icons/app-192.png" alt="" style="width:30px;height:30px;border-radius:8px">`;
+  const appIcon = `<img src="assets/icons/respawn-192.png" alt="" style="width:30px;height:30px;border-radius:8px">`;
   let steps;
   if (inAppBrowser) steps = [step("Touche <b>⋯</b> ou <b>⋮</b> en haut de l'écran", icon("dots"), true), step(`Choisis « <b>Ouvrir dans ${isIOS ? "Safari" : "le navigateur"}</b> »`), step("Suis le guide qui s'affiche là-bas")];
   else if (isIOS) steps = [step(`Touche le bouton <b>Partager</b>${/CriOS|FxiOS|EdgiOS/.test(UA) ? " (en haut à droite)" : " en bas de l'écran"}`, icon("ios-share"), true),
@@ -1130,12 +1130,11 @@ addEventListener("appinstalled", () => { if (GATED) $("#gateNote").textContent =
   try { const q = qrcode(0, "M"); q.addData(url); q.make(); $("#qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { $("#qr").classList.add("hidden"); }
 })();
 
-/* splash: HyperFrames 3D logo video, once per session */
+/* splash: the app icon pops in, once per session */
 (function () {
-  const sp = $("#splash"), v = sp.querySelector("video");
+  const sp = $("#splash");
   let seen = false; try { seen = sessionStorage.getItem("rsp.splash") === "1"; sessionStorage.setItem("rsp.splash", "1"); } catch (e) {}
   const hide = () => { if (sp.classList.contains("out")) return; sp.classList.add("out"); setTimeout(() => sp.remove(), 600); };
   if (seen || GATED || matchMedia("(prefers-reduced-motion: reduce)").matches) { sp.remove(); return; }
-  v.addEventListener("ended", () => setTimeout(hide, 350)); v.addEventListener("error", hide);
-  v.play?.().catch(hide); setTimeout(hide, 4000); sp.addEventListener("click", hide);
+  setTimeout(hide, 1500); sp.addEventListener("click", hide);
 })();
