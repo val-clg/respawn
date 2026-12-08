@@ -1,0 +1,11 @@
+# liens Vercel locaux (contiennent des jetons)
+.vercel
+.vercel-*
+# outils de l'éditeur
+.claude
+.DS_Store
+# fichiers de travail HyperFrames (rendus, captures) : seules les sources sont gardées
+hf-*/.hyperframes
+hf-*/renders
+hf-*/node_modules
+_test

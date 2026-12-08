@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Respawn</title>
+<meta name="description" content="Le réseau social des clips de jeux vidéo.">
+<meta name="theme-color" content="#0b0a0e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Respawn">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/app-32.png">
+<link rel="apple-touch-icon" href="assets/icons/app-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.7.7 2.9 2.4 3.5 5.2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l2 3h4l2-3h4M5 5h14l2 8v6H3v-6z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-9.2-9.3C1.7 7.5 3.8 4 7.3 4c2 0 3.4 1.1 4.7 2.7C13.3 5.1 14.7 4 16.7 4c3.5 0 5.6 3.5 4.5 6.7C19.5 15.4 12 20 12 20z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
+  <symbol id="i-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-ios-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></symbol>
+  <symbol id="i-addsq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-kebab" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+</svg>
+
+<aside class="desk-note" id="deskNote">
+  <h1>Respawn</h1>
+  <p>Le réseau social des clips de jeux vidéo. Pensé pour ton téléphone : scanne le code, puis ajoute Respawn à ton écran d'accueil.</p>
+  <div class="qr" id="qr" aria-label="QR code pour ouvrir Respawn sur ton téléphone"></div>
+  <small id="deskUrl"></small>
+</aside>
+<div class="phone" id="phone">
+<div class="app" id="app">
+  <aside class="side">
+    <div class="logo" id="logo"><canvas id="logo3d" width="132" height="132" aria-hidden="true"></canvas>Respawn</div>
+    <nav class="nav">
+      <button data-view="feed" class="on"><svg><use href="#i-home"/></svg>Pour toi</button>
+      <button data-view="search"><svg><use href="#i-search"/></svg>Rechercher</button>
+      <button data-view="explore"><svg><use href="#i-compass"/></svg>Explorer</button>
+      <button data-view="following"><svg><use href="#i-users"/></svg>Abonnements</button>
+      <button data-view="activity"><svg><use href="#i-bell"/></svg>Notifications<span class="badge" data-badge="notif"></span></button>
+      <button data-view="messages"><svg><use href="#i-msg"/></svg>Messages<span class="badge" data-badge="msg"></span></button>
+      <button data-view="me"><svg><use href="#i-user"/></svg>Profil</button>
+      <button data-action="upload" class="post-btn"><svg><use href="#i-plus"/></svg>Publier un clip</button>
+    </nav>
+    <button class="btn sec sm hidden" id="sideInstall" style="margin-top:auto;display:flex;gap:8px;align-items:center;justify-content:center"><svg width="16" height="16"><use href="#i-download"/></svg>Installer l'app</button>
+    <button class="me-card" data-action="account" id="meCard"></button>
+  </aside>
+
+  <main class="main">
+    <div class="topbar" id="topbar">
+      <button data-view="following">Abonnements</button>
+      <button data-view="explore">Explorer</button>
+      <button data-view="feed" class="on">Pour toi</button>
+      <button class="top-search" data-view="search" aria-label="Rechercher"><svg><use href="#i-search"/></svg></button>
+    </div>
+    <button class="new-pill" id="newPill"></button>
+    <div class="filterbar hidden" id="filterbar"><span id="filterText"></span><button id="filterEdit">Modifier</button><button id="filterClear" aria-label="Fermer">✕</button></div>
+    <div class="feed" id="feed"></div>
+
+    <div class="page explore hidden" id="explore">
+      <h2 class="title">Explorer</h2>
+      <p class="sub">Choisis exactement ce que tu veux voir. Le feed Pour toi, lui, reste un mélange.</p>
+      <label class="search"><svg><use href="#i-search"/></svg><input id="exSearch" placeholder="Chercher un jeu ou un joueur" autocomplete="off"></label>
+      <div id="exPeopleWrap" class="hidden"><h4>Joueurs</h4><div class="people" id="exPeople"></div></div>
+      <h4>Jeux <span id="exCount"></span></h4>
+      <div class="chips scroll" id="exGenres"></div>
+      <div class="covers" id="exGames" style="margin-top:14px"></div>
+      <div class="more-sentinel hidden" id="exMore"></div>
+      <h4>Type de clip</h4>
+      <div class="chips" id="exCats"></div>
+      <div class="ex-cta"><button class="btn ghost" id="exReset">Tout effacer</button><button class="btn primary" id="exGo">Voir les clips</button></div>
+    </div>
+
+    <div class="page hidden" id="search">
+      <form class="search big" id="sForm" role="search"><svg><use href="#i-search"/></svg><input id="sInput" type="search" placeholder="Chercher un joueur, un clip, un jeu…" autocomplete="off" enterkeyhint="search"><button type="button" class="sclear hidden" id="sClear" aria-label="Effacer">✕</button></form>
+      <div class="stabs" id="sTabs"></div>
+      <div id="sBody"></div>
+    </div>
+
+    <div class="page hidden" id="profile"></div>
+
+    <div class="inbox hidden" id="inbox">
+      <div class="seg" id="seg">
+        <button data-view="activity">Notifications<span class="badge" data-badge="notif"></span></button>
+        <button data-view="messages">Messages<span class="badge" data-badge="msg"></span></button>
+      </div>
+      <div class="activity" id="activity"></div>
+      <div class="msgs hidden" id="msgs">
+        <div class="clist2">
+          <div class="top"><label class="search"><svg><use href="#i-search"/></svg><input id="convSearch" placeholder="Rechercher" autocomplete="off"></label><button class="iconbtn" data-action="newchat" aria-label="Nouveau message"><svg><use href="#i-edit"/></svg></button></div>
+          <div class="convs" id="convs"></div>
+        </div>
+        <div class="thread" id="thread"></div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="tabbar">
+    <button data-view="feed" class="on"><svg><use href="#i-home"/></svg>Accueil</button>
+    <button data-view="explore"><svg><use href="#i-compass"/></svg>Explorer</button>
+    <button data-action="upload" class="plus" aria-label="Publier un clip"><svg><use href="#i-plus"/></svg></button>
+    <button data-view="activity" data-also="messages"><svg><use href="#i-inbox"/></svg>Boîte<span class="badge" data-badge="all"></span></button>
+    <button data-view="me"><svg><use href="#i-user"/></svg>Profil</button>
+  </nav>
+
+  <aside class="aside">
+    <section>
+      <h3>Ce que ton feed a appris</h3>
+      <div class="taste" id="taste"></div>
+      <button class="link hidden" id="tasteReset">Repartir de zéro</button>
+    </section>
+    <section id="suggestWrap">
+      <h3>Joueurs à suivre</h3>
+      <div class="ulist" id="suggest"></div>
+    </section>
+  </aside>
+</div>
+
+<!-- ============ Auth ============ -->
+<div class="auth hidden" id="auth">
+  <div class="hero">
+    <video src="assets/onboarding-3d.mp4" muted loop autoplay playsinline></video>
+    <div class="logo" style="pointer-events:none">Respawn</div>
+    <div class="tag-line"><h1>Tes meilleurs moments de jeu méritent un public.</h1><p>Clutchs, fails, astuces, records. Poste tes clips, découvre ceux des autres, hype ce qui le mérite.</p></div>
+  </div>
+  <div class="panel">
+    <div class="accounts hidden" id="authAccounts">
+      <h2>Content de te revoir</h2>
+      <p class="sub">Choisis ton compte sur cet appareil.</p>
+      <div class="ulist" id="authList" style="margin-top:18px"></div>
+      <div class="switch">Nouveau ici ? <button id="toSignup">Créer un compte</button></div>
+    </div>
+
+    <form id="loginForm" class="hidden">
+      <h2>Bienvenue sur Respawn</h2>
+      <p class="sub">Connecte-toi ou crée ton compte avec ton email.</p>
+      <div class="field"><label for="liEmail">Email</label><input id="liEmail" type="email" autocomplete="email" required placeholder="toi@exemple.com"></div>
+      <div class="field"><label for="liPass">Mot de passe</label><input id="liPass" type="password" autocomplete="current-password" minlength="6" required placeholder="6 caractères minimum"></div>
+      <p class="hint" id="liMsg" style="margin-top:12px;font-size:13px;color:var(--hype);min-height:18px"></p>
+      <button class="btn primary" type="submit" style="margin-top:10px">Se connecter</button>
+      <button class="btn sec" type="button" id="liSignup" style="width:100%;margin-top:10px;padding:13px">Créer un compte</button>
+    </form>
+
+    <form id="signup1" class="hidden" autocomplete="off">
+      <div class="step" id="su1Step">Étape 1 sur 2</div>
+      <h2>Crée ton compte</h2>
+      <p class="sub">C'est comme ça que les autres te verront.</p>
+      <div class="avpick">
+        <label class="av empty" id="suAv" style="--s:76px"><svg><use href="#i-camera"/></svg><input type="file" accept="image/*" hidden id="suAvFile"></label>
+        <div><button type="button" class="btn sec sm" id="suAvBtn">Ajouter une photo</button><small>Facultatif</small></div>
+      </div>
+      <div class="field"><label for="suName">Nom affiché</label><input id="suName" maxlength="30" placeholder="Nyx" required></div>
+      <div class="field"><label for="suHandle">Nom d'utilisateur</label><div class="prefix"><span>@</span><input id="suHandle" maxlength="20" placeholder="nyx.gg" required></div><span class="hint" id="suHint">Lettres, chiffres, point et tiret bas. 3 à 20 caractères.</span></div>
+      <button class="btn primary" id="su1Next" type="submit" disabled>Continuer</button>
+      <div class="switch hidden" id="toLoginWrap">Déjà un compte ? <button type="button" id="toLogin">Se connecter</button></div>
+    </form>
+
+    <form id="signup2" class="hidden" autocomplete="off">
+      <div class="step">Étape 2 sur 2 · Facultatif</div>
+      <h2>Tes comptes de jeu</h2>
+      <p class="sub">Ajoute tes pseudos pour que les autres puissent jouer avec toi. Tu pourras les changer plus tard.</p>
+      <div class="tagfields" id="suTags"></div>
+      <button class="btn primary" type="submit">Terminer</button>
+      <div class="switch"><button type="button" id="su2Skip">Passer cette étape</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ Sheets ============ -->
+<div class="scrim" id="upload">
+  <div class="sheet">
+    <h2>Publier un clip</h2>
+    <p class="sub">MP4 ou MOV, vertical ou horizontal, jusqu'à 7 minutes. Les grosses vidéos sont compressées automatiquement.</p>
+    <label class="drop" id="drop"><strong>Glisse ta vidéo ici</strong>ou clique pour choisir un fichier<input type="file" accept="video/*" id="file" hidden></label>
+    <div class="preview" id="preview"><video id="pv" muted loop playsinline autoplay></video></div>
+    <div class="field"><label for="uTitle">Légende</label><input id="uTitle" maxlength="140" placeholder="Ace en 1v5, aucune chance"></div>
+    <h4>Jeu</h4>
+    <label class="search small"><svg><use href="#i-search"/></svg><input id="uSearch" placeholder="Chercher un jeu" autocomplete="off"></label>
+    <div class="covers upick" id="uGames"></div>
+    <h4>Type de clip</h4>
+    <div class="chips" id="uCats"></div>
+    <div class="row"><button class="btn ghost" data-close="upload">Annuler</button><button class="btn primary" id="uPost" disabled>Publier</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="addgame">
+  <div class="sheet">
+    <h2>Ajouter un jeu</h2>
+    <p class="sub">Ton jeu n'est pas dans la liste ? Crée-le, il sera disponible pour tout le monde.</p>
+    <div class="ag">
+      <div><div class="cover" id="agPreview"></div><label class="pick">Choisir une pochette<input type="file" accept="image/*" id="agFile" hidden></label></div>
+      <div>
+        <div class="field"><label for="agName">Nom du jeu</label><input id="agName" maxlength="40" placeholder="Nom du jeu"></div>
+        <div class="field"><label for="agGenre">Genre</label><input id="agGenre" maxlength="24" placeholder="Metroidvania" list="genres"></div>
+        <datalist id="genres"><option value="FPS"><option value="Battle royale"><option value="MOBA"><option value="Sport"><option value="Course"><option value="Action RPG"><option value="Plateforme"><option value="Metroidvania"><option value="Roguelike"><option value="Combat"><option value="Stratégie"><option value="Survie"><option value="Horreur"><option value="Party"><option value="Coop"></datalist>
+      </div>
+    </div>
+    <div class="row"><button class="btn ghost" data-close="addgame">Annuler</button><button class="btn primary" id="agSave" disabled>Créer le jeu</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="editprof">
+  <div class="sheet">
+    <h2>Modifier le profil</h2>
+    <div class="avpick">
+      <label class="av" id="epAv" style="--s:76px"><input type="file" accept="image/*" hidden id="epAvFile"></label>
+      <div><label class="btn sec sm" for="epAvFile" style="cursor:pointer">Changer la photo</label><button class="link" id="epAvDel" style="margin-top:0">Retirer la photo</button></div>
+    </div>
+    <div class="field"><label for="epName">Nom affiché</label><input id="epName" maxlength="30"></div>
+    <div class="field"><label for="epHandle">Nom d'utilisateur</label><div class="prefix"><span>@</span><input id="epHandle" maxlength="20"></div><span class="hint" id="epHint"></span></div>
+    <div class="field"><label for="epBio">Bio <span id="epBioN">0/120</span></label><textarea id="epBio" rows="3" maxlength="120" placeholder="Main Jett, Diamant 2, je stream le mercredi"></textarea></div>
+    <h4>Comptes de jeu · facultatif</h4>
+    <div class="tagfields" id="epTags"></div>
+    <div class="row"><button class="btn ghost" data-close="editprof">Annuler</button><button class="btn primary" id="epSave">Enregistrer</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="account">
+  <div class="sheet sm">
+    <h2>Compte</h2>
+    <div class="menu">
+      <button data-action="editprof"><svg><use href="#i-edit"/></svg>Modifier le profil</button>
+      <button id="acInstall" class="hidden"><svg><use href="#i-download"/></svg>Installer l'app</button>
+      <button id="acSwitch"><svg><use href="#i-swap"/></svg>Changer de compte</button>
+      <button id="acLogout"><svg><use href="#i-logout"/></svg>Se déconnecter</button>
+      <button id="acDelete" class="btn danger" style="padding:12px;font-weight:500"><svg style="color:var(--like)"><use href="#i-trash"/></svg>Supprimer mon compte</button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="install">
+  <div class="sheet sm">
+    <h2>Installer Respawn</h2>
+    <p class="sub">Respawn s'ouvre alors comme une vraie app, avec son icône et en plein écran.</p>
+    <div class="install-tip"><b>iPhone / iPad (Safari)</b>Touche le bouton Partager, puis « Sur l'écran d'accueil ».</div>
+    <div class="install-tip"><b>Android (Chrome)</b>Menu ⋮ puis « Installer l'application ».</div>
+    <div class="install-tip"><b>Mac (Safari)</b>Menu Fichier puis « Ajouter au Dock ».</div>
+    <div class="install-tip"><b>Ordinateur (Chrome ou Edge)</b>Icône d'installation à droite de la barre d'adresse.</div>
+    <div class="row"><button class="btn primary" data-close="install">OK</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="newchat">
+  <div class="sheet sm">
+    <h2 id="ncTitle">Nouveau message</h2>
+    <label class="search" style="margin-top:16px"><svg><use href="#i-search"/></svg><input id="ncSearch" placeholder="Chercher un joueur" autocomplete="off"></label>
+    <div class="picked" id="ncPicked"></div>
+    <div class="picklist" id="ncList"></div>
+    <div class="field hidden" id="ncNameWrap"><label for="ncName">Nom du groupe · facultatif</label><input id="ncName" maxlength="40" placeholder="Squad du vendredi"></div>
+    <div class="row"><button class="btn ghost" data-close="newchat">Annuler</button><button class="btn primary" id="ncGo" disabled>Discuter</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="groupinfo">
+  <div class="sheet sm">
+    <h2>Infos du groupe</h2>
+    <div class="field"><label for="giName">Nom du groupe</label><input id="giName" maxlength="40"></div>
+    <div class="row" style="margin-top:10px"><button class="btn sec sm" id="giRename">Renommer</button></div>
+    <h4 id="giCount">Membres</h4>
+    <div class="ulist" id="giMembers"></div>
+    <div class="row" style="justify-content:space-between"><button class="btn danger" id="giLeave">Quitter le groupe</button><button class="btn primary" id="giAdd">Ajouter des membres</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="share">
+  <div class="sheet sm">
+    <h2>Partager</h2>
+    <p class="sub">Envoie ce clip dans une conversation.</p>
+    <label class="search" style="margin-top:16px"><svg><use href="#i-search"/></svg><input id="shSearch" placeholder="Chercher" autocomplete="off"></label>
+    <div class="picklist" id="shList"></div>
+    <div class="row" style="justify-content:space-between"><button class="btn sec" id="shCopy"><span style="display:flex;gap:8px;align-items:center"><svg width="16" height="16"><use href="#i-copy"/></svg>Copier le lien</span></button><button class="btn primary" id="shSend" disabled>Envoyer</button></div>
+  </div>
+</div>
+
+<div class="comments" id="comments">
+  <header><span id="cTitle">Commentaires</span><button data-close="comments" aria-label="Fermer"><svg width="20" height="20"><use href="#i-x"/></svg></button></header>
+  <div class="cmlist" id="cmlist"></div>
+  <form class="cform" id="cform"><input id="cinput" placeholder="Ajoute un commentaire" autocomplete="off" maxlength="300"><button class="btn primary" type="submit">Envoyer</button></form>
+</div>
+
+
+<!-- ============ Install guide (phones only, until Respawn is on the home screen) ============ -->
+<div class="gate hidden" id="gate">
+  <div class="logo"><img src="assets/icons/app-192.png" alt="">Respawn</div>
+  <h1>Installe Respawn pour entrer</h1>
+  <p class="lead">Respawn s'utilise comme une app : ajoute-la à ton écran d'accueil, puis ouvre-la depuis l'icône. Ça prend 10 secondes.</p>
+  <ol id="gateSteps"></ol>
+  <button class="btn primary big hidden" id="gateInstall">Installer Respawn</button>
+  <p class="note" id="gateNote"></p>
+  <div class="arrow hidden" id="gateArrow"><span>Partager</span><svg><use href="#i-back"/></svg></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="splash"><video src="assets/logo-3d.mp4" muted autoplay playsinline></video><span>Respawn</span></div>
+
+</div><!-- /phone -->
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module" src="js/fx3d.js"></script>
+</body>
+</html>

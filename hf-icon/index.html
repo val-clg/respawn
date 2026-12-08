@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=2048, height=1024" />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 2048px; height: 1024px; overflow: hidden; background: #7a2ff0; }
+      #root { position: relative; width: 2048px; height: 1024px; display: flex; }
+      /* Full-bleed square: iOS and Android round the corners themselves, so no border, no shadow, no corner of our own. */
+      .tile { position: relative; width: 1024px; height: 1024px; overflow: hidden;
+        background: linear-gradient(145deg, #a66bff 0%, #9146ff 45%, #6f28e6 100%); }
+      .tile::before { content: ""; position: absolute; inset: 0;
+        background: radial-gradient(70% 55% at 30% 18%, rgba(255,255,255,.22), transparent 70%); }
+      .tile svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+      .any svg { width: 600px; height: 600px; }
+      .mask svg { width: 470px; height: 470px; } /* maskable: stays inside the 80% safe zone */
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="2048" data-height="1024" data-no-timeline>
+      <div class="tile any">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <defs><filter id="s1" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.2" stdDeviation="2.6" flood-color="#2a0a5e" flood-opacity=".35"/></filter></defs>
+          <path d="M37 26 L76 50 L37 74 Z" fill="#fff" stroke="#fff" stroke-width="11" stroke-linejoin="round" filter="url(#s1)"/>
+        </svg>
+      </div>
+      <div class="tile mask">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <defs><filter id="s2" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.2" stdDeviation="2.6" flood-color="#2a0a5e" flood-opacity=".35"/></filter></defs>
+          <path d="M37 26 L76 50 L37 74 Z" fill="#fff" stroke="#fff" stroke-width="11" stroke-linejoin="round" filter="url(#s2)"/>
+        </svg>
+      </div>
+    </div>
+  </body>
+</html>
