@@ -1,0 +1,48 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-500.woff2") format("woff2"); font-weight: 500; }
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-700.woff2") format("woff2"); font-weight: 700; }
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-900.woff2") format("woff2"); font-weight: 900; }
+    #root { position: absolute; inset: 0; font-family: "Geist", sans-serif; color: #f1eff6; }
+    #qg-title { position: absolute; left: 120px; right: 120px; top: 320px; font-weight: 900; font-size: 84px; letter-spacing: -0.045em; line-height: 1; }
+    #qg-title .accent { color: #a970ff; }
+    #qg-head { position: absolute; left: 160px; top: 520px; width: 620px; height: 104px; border-radius: 26px; background: #141319; border: 2px solid #2a2733; display: flex; align-items: center; gap: 20px; padding: 0 22px; }
+    .hub { width: 64px; height: 64px; border-radius: 19px; background: #9146ff; display: grid; place-items: center; font-weight: 900; font-size: 30px; }
+    #qg-head .t { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    #qg-head b { font-size: 30px; }
+    #qg-head small { font-size: 28px; color: #8d8999; }
+    #qg-live { display: flex; align-items: center; gap: 10px; font-size: 28px; color: #5bd68a; font-weight: 700; }
+    #qg-dot { width: 14px; height: 14px; border-radius: 50%; background: #5bd68a; }
+    #qg-grid { position: absolute; left: 160px; top: 650px; width: 620px; display: grid; grid-template-columns: repeat(2, 298px); gap: 24px; }
+    .vt { position: relative; height: 270px; border-radius: 28px; background: #141319; border: 2px solid #2a2733; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+    .vt b { font-size: 30px; }
+    .av { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 52px; color: #fff; }
+    .ring { position: absolute; top: 40px; left: 50%; margin-left: -70px; width: 140px; height: 140px; border-radius: 50%; border: 6px solid #5bd68a; opacity: 0; }
+    .mute { position: absolute; top: 18px; right: 18px; width: 50px; height: 50px; border-radius: 50%; background: #24212d; display: grid; place-items: center; }
+    .mute svg { width: 26px; height: 26px; }
+  </style>
+  <div id="root" data-composition-id="qg" data-width="1080" data-height="1920">
+    <h1 id="qg-title">Ton QG.<br><span class="accent">Ton vocal.</span></h1>
+    <div id="qg-head"><span class="hub">LT</span><span class="t"><b>La Team du vendredi</b><small>Vocal · 4/8</small></span><span id="qg-live"><span id="qg-dot"></span>En direct</span></div>
+    <div id="qg-grid">
+      <div class="vt" id="qg-t1"><span class="ring" id="qg-r1"></span><span class="av" style="background:hsl(268 55% 45%)">N</span><b>Nyx</b></div>
+      <div class="vt" id="qg-t2"><span class="ring" id="qg-r2"></span><span class="av" style="background:hsl(205 55% 45%)">K</span><b>Kairo</b></div>
+      <div class="vt" id="qg-t3"><span class="ring" id="qg-r3"></span><span class="av" style="background:hsl(330 55% 45%)">L</span><b>Lou</b><span class="mute"><svg viewBox="0 0 24 24" fill="none" stroke="#ff4d5e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9V6a3 3 0 0 1 5.6-1.5M15 10v1a3 3 0 0 1-4.6 2.5M5 11a7 7 0 0 0 11.3 5.5M19 11a7 7 0 0 1-.6 2.8M12 18v3M3 3l18 18"/></svg></span></div>
+      <div class="vt" id="qg-t4"><span class="ring" id="qg-r4"></span><span class="av" style="background:hsl(340 55% 45%)">I</span><b>Inès</b></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#qg-title", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0);
+      tl.fromTo("#qg-head", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.15);
+      ["#qg-t1", "#qg-t2", "#qg-t3", "#qg-t4"].forEach((id, i) => tl.fromTo(id, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.7)" }, 0.3 + i * 0.09));
+      tl.fromTo("#qg-dot", { scale: 1 }, { scale: 1.5, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 5 }, 0.3);
+      // who talks lights up, like in the app's voice room
+      const talk = (r, t, d) => { tl.fromTo(r, { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.15, ease: "power2.out" }, t); tl.to(r, { opacity: 0, duration: 0.2 }, t + d); };
+      talk("#qg-r1", 0.9, 0.7); talk("#qg-r2", 1.5, 0.5); talk("#qg-r4", 2.0, 0.6); talk("#qg-r1", 2.6, 0.5); talk("#qg-r2", 3.05, 0.45);
+      tl.to("#root > *", { opacity: 0, scale: 0.96, duration: 0.3, ease: "power2.in" }, 3.65);
+      window.__timelines["qg"] = tl;
+    })();
+  </script>
+</template>

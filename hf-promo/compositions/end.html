@@ -1,0 +1,34 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-500.woff2") format("woff2"); font-weight: 500; }
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-800.woff2") format("woff2"); font-weight: 800; }
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-900.woff2") format("woff2"); font-weight: 900; }
+    #root { position: absolute; inset: 0; font-family: "Geist", sans-serif; color: #f1eff6; }
+    #end-glow { position: absolute; left: 540px; top: 560px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; background: radial-gradient(circle, rgba(145, 70, 255, 0.45) 0%, rgba(145, 70, 255, 0) 65%); }
+    #end-icon { position: absolute; left: 410px; top: 400px; width: 260px; height: 260px; border-radius: 60px; overflow: hidden; box-shadow: 0 30px 80px rgba(145, 70, 255, 0.45); }
+    #end-icon img { width: 100%; height: 100%; display: block; }
+    #end-name { position: absolute; left: 290px; right: 290px; top: 690px; text-align: center; font-weight: 900; font-size: 116px; letter-spacing: -0.05em; line-height: 1; }
+    #end-tag { position: absolute; left: 192px; right: 192px; top: 818px; text-align: center; font-weight: 500; font-size: 32px; color: #8d8999; }
+    #end-cta { position: absolute; left: 300px; top: 920px; width: 480px; height: 100px; border-radius: 28px; background: #9146ff; display: grid; place-items: center; font-weight: 800; font-size: 38px; letter-spacing: -0.01em; box-shadow: 0 16px 40px rgba(145, 70, 255, 0.4); }
+  </style>
+  <div id="root" data-composition-id="end" data-width="1080" data-height="1920">
+    <div id="end-glow"></div>
+    <div id="end-icon"><img src="assets/icon.png" alt="Respawn"></div>
+    <h1 id="end-name">Respawn</h1>
+    <p id="end-tag">Le réseau des clips de jeux vidéo.</p>
+    <div id="end-cta">val-clg.github.io</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#end-glow", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.8, ease: "power3.out" }, 0);
+      // the mark lands with a bounce, then settles
+      tl.fromTo("#end-icon", { opacity: 0, scale: 0.3, y: 120, rotation: -14 }, { opacity: 1, scale: 1, y: 0, rotation: 0, duration: 0.7, ease: "back.out(1.9)" }, 0.05);
+      tl.fromTo("#end-name", { clipPath: "inset(0 100% 0 0)", opacity: 1 }, { clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: "power3.inOut" }, 0.5);
+      tl.fromTo("#end-tag", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.9);
+      tl.fromTo("#end-cta", { opacity: 0, y: 30, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(2)" }, 1.1);
+      tl.fromTo("#end-cta", { boxShadow: "0 16px 40px rgba(145,70,255,0.4)" }, { boxShadow: "0 16px 70px rgba(145,70,255,0.75)", duration: 0.8, ease: "sine.inOut", yoyo: true, repeat: 1 }, 1.6);
+      window.__timelines["end"] = tl;
+    })();
+  </script>
+</template>

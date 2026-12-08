@@ -1,0 +1,52 @@
+<template>
+  <style>
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-500.woff2") format("woff2"); font-weight: 500; }
+    @font-face { font-family: "Geist"; src: url("assets/fonts/geist-900.woff2") format("woff2"); font-weight: 900; }
+    #root { position: absolute; inset: 0; font-family: "Geist", sans-serif; color: #f1eff6; }
+    #ex-title { position: absolute; left: 120px; right: 120px; top: 320px; font-weight: 900; font-size: 92px; letter-spacing: -0.045em; line-height: 1; }
+    #ex-sub { position: absolute; left: 120px; right: 120px; top: 420px; font-weight: 500; font-size: 34px; color: #8d8999; }
+    #ex-chips { position: absolute; left: 186px; top: 490px; display: flex; gap: 12px; }
+    .chip { font-size: 28px; font-weight: 500; padding: 10px 20px; border-radius: 999px; border: 1.5px solid #2a2733; color: #8d8999; }
+    .chip.on { background: #9146ff; border-color: #9146ff; color: #fff; }
+    #ex-grid { position: absolute; left: 186px; top: 580px; width: 708px; display: grid; grid-template-columns: repeat(3, 220px); gap: 24px; perspective: 1400px; }
+    .cv { position: relative; width: 220px; height: 330px; border-radius: 18px; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); outline: 4px solid transparent; outline-offset: 4px; }
+    .cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #ex-fc .ck { position: absolute; top: 12px; right: 12px; width: 42px; height: 42px; border-radius: 50%; background: #9146ff; display: grid; place-items: center; }
+    #ex-fc .ck svg { width: 24px; height: 24px; }
+  </style>
+  <div id="root" data-composition-id="explore" data-width="1080" data-height="1920">
+    <h1 id="ex-title"><span id="ex-n">0</span> jeux.</h1>
+    <p id="ex-sub">Chacun avec sa pochette.</p>
+    <div id="ex-chips"><span class="chip on">Tous</span><span class="chip">FPS</span><span class="chip">Sport</span><span class="chip">RPG</span></div>
+    <div id="ex-grid">
+      <div class="cv" id="ex-c1"><img src="assets/covers/s730.jpg" alt=""></div>
+      <div class="cv" id="ex-fc"><img src="assets/covers/s4080220.jpg" alt=""><span class="ck" id="ex-ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></div>
+      <div class="cv" id="ex-c3"><img src="assets/covers/wmariokartworld.jpg" alt=""></div>
+      <div class="cv" id="ex-c4"><img src="assets/covers/wgrandtheftautovi.jpg" alt=""></div>
+      <div class="cv" id="ex-c5"><img src="assets/covers/s2767030.jpg" alt=""></div>
+      <div class="cv" id="ex-c6"><img src="assets/covers/s1030300.jpg" alt=""></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#ex-title", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0);
+      const n = { v: 0 };
+      tl.to(n, { v: 982, duration: 1.4, ease: "power3.out", onUpdate: () => { document.getElementById("ex-n").textContent = Math.round(n.v); } }, 0.05);
+      tl.fromTo("#ex-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.3);
+      tl.fromTo("#ex-chips .chip", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.06, ease: "power3.out" }, 0.4);
+      // covers cascade in, each tilting as it lands
+      ["#ex-c1", "#ex-fc", "#ex-c3", "#ex-c4", "#ex-c5", "#ex-c6"].forEach((id, i) =>
+        tl.fromTo(id, { opacity: 0, y: 80, rotationX: 24, rotationY: i % 2 ? -14 : 14 }, { opacity: 1, y: 0, rotationX: 0, rotationY: 0, duration: 0.55, ease: "power3.out" }, 0.5 + i * 0.08));
+      // FC 27 gets picked: it lifts, tilts toward the viewer, the check pops
+      tl.to("#ex-fc", { scale: 1.08, rotationY: 10, rotationX: -6, outlineColor: "#9146ff", duration: 0.4, ease: "power3.out" }, 1.9);
+      tl.fromTo("#ex-ck", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.6)" }, 2.0);
+      tl.to(["#ex-c1", "#ex-c3", "#ex-c4", "#ex-c5", "#ex-c6"], { opacity: 0.3, duration: 0.4 }, 2.0);
+      // exit: everything clears except the picked cover, which carries into the lobby
+      tl.to(["#ex-title", "#ex-sub", "#ex-chips", "#ex-c1", "#ex-c3", "#ex-c4", "#ex-c5", "#ex-c6"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 3.1);
+      tl.to("#ex-fc", { x: -251, y: -119, scale: 0.682, rotationY: 0, rotationX: 0, outlineColor: "rgba(145,70,255,0)", duration: 0.45, ease: "power3.inOut" }, 3.1);
+      tl.to("#ex-ck", { opacity: 0, duration: 0.2 }, 3.1);
+      window.__timelines["explore"] = tl;
+    })();
+  </script>
+</template>

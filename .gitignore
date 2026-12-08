@@ -9,3 +9,7 @@ hf-*/.hyperframes
 hf-*/renders
 hf-*/node_modules
 _test
+# vidéos rendues
+*.mp4
+!assets/*.mp4
+!hf-*/assets/*.mp4
