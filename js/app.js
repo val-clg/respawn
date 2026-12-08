@@ -122,11 +122,11 @@ const mySaved = () => new Set(S.saved[S.session] || []);
 const myTaste = () => (S.taste[S.session] ||= { games: {}, cats: {} });
 
 
-/* ================= community clips =================
-   Real gaming Shorts from YouTube creators, played through YouTube's official embedded player
-   (nothing re-hosted), credited to their creator with a link to the original.
-   About half are there on first launch, the rest appear one by one over ~5 days.
-   Counters start at zero: only real Respawn interactions count. They stay on this device.
+/* ================= starter content =================
+   Starter accounts post short silent vertical clips cut from official gameplay footage,
+   hosted with the site (assets/clips) so they start at once.
+   About half are there on first launch, the rest appear one by one over ~10 days.
+   Counters start at zero: only real interactions count. They stay on this device.
    Turn off with demo:false in js/config.js. */
 const isDemoId = id => typeof id === "string" && id.startsWith("d_");
 const DEMO = {
@@ -148,7 +148,7 @@ const DEMO = {
   async load() {
     if (!this.on) return [];
     let d; try { d = await (await fetch("assets/demo.json")).json(); } catch (e) { return []; }
-    let epoch = store.get("ytEpoch", 0); if (!epoch) { epoch = Date.now(); store.set("ytEpoch", epoch); }
+    let epoch = store.get("clipEpoch", 0); if (!epoch) { epoch = Date.now(); store.set("clipEpoch", epoch); }
     const now = Date.now();
     this.users = d.users.map(u => ({ ...u, avatar: "", created: epoch - 30 * DAY }));
     this.follows = d.follows.map(([from, to]) => ({ from, to, at: epoch - 20 * DAY, demo: true }));
@@ -156,7 +156,7 @@ const DEMO = {
       const created = epoch + x.offsetH * 36e5, st = this.state[x.id] || {};
       const cm = (st.cm || []).slice();
       cm.forEach(m => { if (st.cmLikes?.[m.id]) m.likes = st.cmLikes[m.id]; });
-      return { id: x.id, uid: x.uid, game: x.game, cat: x.cat, cap: x.cap, demo: true, yt: x.yt, poster: `https://i.ytimg.com/vi/${x.yt}/hqdefault.jpg`, created,
+      return { id: x.id, uid: x.uid, game: x.game, cat: x.cat, cap: x.cap, demo: true, src: `assets/clips/${x.f}.mp4`, poster: `assets/clips/${x.f}.jpg`, created,
         likes: st.likes || [], cm: cm.sort((a, b) => b.at - a.at), hypes: st.hypes || [] };
     });
     this.pending = all.filter(c => c.created > now).sort((a, b) => a.created - b.created);
@@ -183,7 +183,7 @@ const Player = {
       v.addEventListener("timeupdate", () => { if (v.currentTime >= c.end || v.currentTime < c.start - 1) v.currentTime = c.start; });
       v.addEventListener("loadedmetadata", () => { if (v.currentTime < c.start) v.currentTime = c.start; });
     }
-    if (!c.demo || v._on) return;
+    if (!c.hls || v._on) return;
     v._on = true; v.autoplay = true;
     const pl = v.closest(".player"); pl?.classList.add("loading");
     const ready = () => { pl?.classList.remove("loading"); clearTimeout(v._slow); };
@@ -210,45 +210,6 @@ const Player = {
     v.removeAttribute("src"); v.load();
   },
 };
-
-/* YouTube clips: the official embedded player, created only for the clip on screen.
-   A transparent layer above it keeps taps, double-tap likes and scrolling ours. */
-const YT = {
-  url: id => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&playsinline=1&controls=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`,
-  cmd(f, func, args = []) { try { f?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*"); } catch (e) {} },
-  start(el, c) {
-    const box = el.querySelector(".yt"); if (!box || box.querySelector("iframe")) return;
-    const pl = el.querySelector(".player"), f = document.createElement("iframe");
-    f.src = YT.url(c.yt); f.title = c.cap || "Clip"; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.referrerPolicy = "strict-origin-when-cross-origin";
-    pl.classList.add("loading"); pl.classList.remove("is-paused");
-    f._slow = setTimeout(() => pl.classList.remove("loading"), 8000);
-    f.addEventListener("load", () => { const hi = () => f.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: c.yt }), "*"); hi(); f._hi = setInterval(() => f._ready ? clearInterval(f._hi) : hi(), 400); });
-    box.appendChild(f);
-  },
-  stop(el) { const f = el.querySelector(".yt iframe"); if (!f) return; clearInterval(f._hi); clearTimeout(f._slow); f.remove(); el.querySelector(".player")?.classList.remove("loading"); },
-};
-addEventListener("message", e => {
-  if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
-  const f = [...document.querySelectorAll(".yt iframe")].find(x => x.contentWindow === e.source); if (!f) return;
-  let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (err) { return; }
-  const i = d?.info; if (!i || typeof i !== "object") return;
-  if (!f._ready) { f._ready = true; if (!S.muted) YT.cmd(f, "unMute"); }
-  if (i.currentTime != null) f._t = i.currentTime;
-  if (i.duration) f._d = i.duration;
-  if (i.playerState === 1) { clearTimeout(f._slow); f.closest(".player")?.classList.remove("loading", "is-paused"); }
-});
-/* one interface for both kinds of clip: a <video>, or a YouTube player behind the same calls */
-function media(el) {
-  const v = el.querySelector("video"); if (v) return v;
-  if (!el.querySelector(".yt")) return null;
-  const f = () => el.querySelector(".yt iframe");
-  return { yt: true,
-    get paused() { return !f() || !!f()._p; },
-    play() { const x = f(); if (x) { x._p = false; YT.cmd(x, "playVideo"); } return Promise.resolve(); },
-    pause() { const x = f(); if (x) { x._p = true; YT.cmd(x, "pauseVideo"); } },
-    set muted(m) { YT.cmd(f(), m ? "mute" : "unMute"); },
-    get duration() { return f()?._d || 0; }, get currentTime() { return f()?._t || 0; } };
-}
 
 /* ================= render helpers ================= */
 function avatar(u, size = 34) {
@@ -339,19 +300,19 @@ function feedList() {
   if (S.view === "single") { const c = clipById(S.single); return c ? [c] : []; }
   if (S.view === "following") return all.filter(c => isFollowing(S.session, c.uid)).sort((a, b) => b.created - a.created);
   if (S.view === "results") { const f = S.filter; return all.filter(c => (!f.games.length || f.games.includes(c.game)) && (!f.cats.length || f.cats.includes(c.cat))).sort((a, b) => b.created - a.created); }
-  return forYou(all);
+  return forYou(all).slice(0, 90);
 }
 function clipHTML(c) {
   const g = gameById(c.game), u = userById(c.uid), mine = c.uid === S.session, liked = (c.likes || []).includes(S.session), hyped = (c.hypes || []).some(h => h.u === S.session), hc = (c.hypes || []).length;
   return `<section class="clip" data-id="${c.id}">
-    <div class="player">
-      ${c.yt ? `<div class="blur" style="background-image:url('${c.poster}')"></div><div class="yt" style="background-image:url('${c.poster}')"></div><div class="yt-tap"></div>` : `<video src="${c.src}" ${S.muted ? "muted" : ""} loop playsinline preload="metadata"></video>`}
+    <div class="player${c.demo ? " portrait" : ""}">
+      ${c.demo ? `<video data-src="${c.src}" poster="${c.poster}" ${S.muted ? "muted" : ""} loop playsinline preload="none"></video>` : `<video src="${c.src}" ${S.muted ? "muted" : ""} loop playsinline preload="metadata"></video>`}
       <div class="shade"></div>
       <button class="sound" data-sound aria-label="Son">${icon(S.muted ? "muted" : "sound")}</button>
       <span class="paused-ic">${icon("play")}</span>
       <div class="meta">
         <div class="who"><button class="u" data-user="${u.id}">${avatar(u, 34)}<span>@${esc(u.handle)}</span></button>${mine || u === GONE ? "" : `<button class="follow-btn ${isFollowing(S.session, u.id) ? "on" : ""}" data-follow="${u.id}">${isFollowing(S.session, u.id) ? "Abonné" : "Suivre"}</button>`}</div>
-        ${c.cap ? `<p class="cap">${esc(c.cap)}</p>` : ""}${c.yt ? `<a class="src-link" href="https://www.youtube.com/shorts/${c.yt}" target="_blank" rel="noopener">${esc(u.name)} · YouTube ↗</a>` : ""}
+        ${c.cap ? `<p class="cap">${esc(c.cap)}</p>` : ""}
         <div class="tags">${hc ? `<span class="tag hyped">${icon("bolt")}Hypé ×${hc}</span>` : ""}<span class="tag cat">${esc(catById(c.cat).name)}</span><button class="tag game" data-game="${g.id}"><span class="mini">${art(g)}</span>${esc(g.name)}</button><span class="tag">${ago(c.created)}</span></div>
       </div>
       <div class="rail">
@@ -376,23 +337,19 @@ function emptyHTML() {
 
 let active = null, seenAt = 0;
 function leaveClip(el) {
-  if (!el || !seenAt) return; const c = clipById(el.dataset.id), v = media(el); if (!c || !v || !v.duration) { seenAt = 0; return; }
+  if (!el || !seenAt) return; const c = clipById(el.dataset.id), v = el.querySelector("video"); if (!c || !v || !v.duration) { seenAt = 0; return; }
   const secs = (performance.now() - seenAt) / 1000, r = secs / v.duration; seenAt = 0;
   if (c.uid === S.session) return;
   if (r >= 1.6) learn(c, 2); else if (r >= .8) learn(c, 1); else if (secs < 1.5) learn(c, -.4);
 }
 const io = new IntersectionObserver(es => es.forEach(e => {
-  const el = e.target, c = clipById(el.dataset.id);
-  if (c?.yt) {
-    if (e.isIntersecting && e.intersectionRatio > .6) { if (active && active !== el) leaveClip(active); active = el; seenAt = performance.now(); el.classList.add("on"); YT.start(el, c); }
-    else { if (active === el) { leaveClip(active); active = null; } el.classList.remove("on"); YT.stop(el); }
-    return;
-  }
-  const v = el.querySelector("video"); if (!v) return;
-  if (e.isIntersecting && e.intersectionRatio > .6) { if (active && active !== el) leaveClip(active); active = el; seenAt = performance.now(); v.muted = S.muted; Player.attach(v, c); el.classList.add("on"); v.play().then(() => el.querySelector(".player").classList.remove("is-paused")).catch(() => {}); }
-  else { v.pause(); el.classList.remove("on"); Player.detach(v); if (active === el) { leaveClip(active); active = null; } }
+  const v = e.target.querySelector("video"); if (!v) return;
+  if (e.isIntersecting && e.intersectionRatio > .6) { arm(v); arm(e.target.nextElementSibling?.querySelector("video"), true); if (active && active !== e.target) leaveClip(active); active = e.target; seenAt = performance.now(); v.muted = S.muted; Player.attach(v, clipById(e.target.dataset.id)); e.target.classList.add("on"); v.play().then(() => e.target.querySelector(".player").classList.remove("is-paused")).catch(() => {}); }
+  else { v.pause(); e.target.classList.remove("on"); Player.detach(v); if (active === e.target) { leaveClip(active); active = null; } }
 }), { threshold: [.6] });
 
+// clips hosted with the site load only near the screen: the one shown, plus the next one in advance
+function arm(v, ahead) { if (!v?.dataset.src || v.getAttribute("src")) return; v.preload = "auto"; v.src = v.dataset.src; if (ahead) v.load(); }
 function renderFeed() {
   $("#newPill")?.classList.remove("show");
   const feed = $("#feed"), list = feedList();
@@ -403,7 +360,7 @@ function renderFeed() {
   feed.querySelectorAll(".clip").forEach(el => {
     io.observe(el);
     const v = el.querySelector("video"), pl = el.querySelector(".player");
-    if (v) v.addEventListener("loadedmetadata", () => { if (v.videoHeight > v.videoWidth) pl.classList.add("portrait"); });
+    v.addEventListener("loadedmetadata", () => { if (v.videoHeight > v.videoWidth) pl.classList.add("portrait"); });
   });
   const ec = $("#emptyCovers"); if (ec) { tilt(ec); ec.onclick = e => { if (e.target.closest("[data-add]")) return openAddGame(id => openUpload(id)); const c = e.target.closest(".cover"); if (c) openUpload(c.dataset.id); }; }
 }
@@ -413,7 +370,7 @@ function refreshClip(c) { // re-render one clip in place without losing scroll
   const rail = new DOMParser().parseFromString(clipHTML(c), "text/html").querySelector(".clip");
   el.querySelector(".rail").replaceWith(rail.querySelector(".rail")); el.querySelector(".tags").replaceWith(rail.querySelector(".tags"));
 }
-(function loop() { if (active) { const v = media(active), b = active.querySelector(".bar i"), c = clipById(active.dataset.id);
+(function loop() { if (active) { const v = active.querySelector("video"), b = active.querySelector(".bar i"), c = clipById(active.dataset.id);
   if (v && b && c) { const st = c.start || 0, en = c.end || v.duration; if (en) b.style.width = Math.max(0, Math.min(100, (v.currentTime - st) / (en - st) * 100)) + "%"; } } requestAnimationFrame(loop); })();
 
 /* ---- reactions ---- */
@@ -460,10 +417,10 @@ function afterFollow(uid) {
 $("#feed").addEventListener("click", e => {
   if (e.target.closest("[data-user],[data-follow],[data-view],[data-action]")) return;
   const sec = e.target.closest(".clip"); if (!sec) return; const c = clipById(sec.dataset.id); if (!c) return;
-  const v = media(sec), pl = sec.querySelector(".player");
+  const v = sec.querySelector("video"), pl = sec.querySelector(".player");
   const center = el => { const r = el.querySelector(".ic").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   let b;
-  if (e.target.closest("[data-sound]")) { S.muted = !S.muted; $$(".feed video").forEach(x => x.muted = S.muted); $$(".feed .clip.on").forEach(x => { const m = media(x); if (m?.yt) m.muted = S.muted; }); $$("[data-sound]").forEach(x => x.innerHTML = icon(S.muted ? "muted" : "sound")); return; }
+  if (e.target.closest("[data-sound]")) { S.muted = !S.muted; $$(".feed video").forEach(x => x.muted = S.muted); $$("[data-sound]").forEach(x => x.innerHTML = icon(S.muted ? "muted" : "sound")); return; }
   if ((b = e.target.closest("[data-like]"))) return toggleLike(c, ...center(b));
   if ((b = e.target.closest("[data-hype]"))) return toggleHype(c, ...center(b));
   if (e.target.closest("[data-comments]")) return openComments(c);
@@ -473,13 +430,11 @@ $("#feed").addEventListener("click", e => {
   if (e.target.closest("[data-game]")) { const id = e.target.closest("[data-game]").dataset.game; S.filter = { games: [id], cats: [] }; S.ex = { games: [id], cats: [] }; return setView("results"); }
   if (e.target.closest("[data-del]")) { if (!confirm("Supprimer ce clip ? Il sera effacé pour tout le monde.")) return; deleteClip(c); renderFeed(); return toast("Clip supprimé"); }
   if (e.target.closest(".rail,.meta")) return;
-  if (e.target.closest(".src-link")) return;
-  if (!v) return;
   if (v.paused) { v.play().catch(() => {}); pl.classList.remove("is-paused"); } else { v.pause(); pl.classList.add("is-paused"); }
 });
 $("#feed").addEventListener("dblclick", e => {
   const sec = e.target.closest(".clip"); if (!sec || e.target.closest(".rail,.sound,.meta")) return; const c = clipById(sec.dataset.id);
-  media(sec)?.play().catch(() => {}); sec.querySelector(".player").classList.remove("is-paused");
+  sec.querySelector("video").play().catch(() => {}); sec.querySelector(".player").classList.remove("is-paused");
   if (!(c.likes || []).includes(S.session)) toggleLike(c, e.clientX, e.clientY); else window.fx3d?.burst(e.clientX, e.clientY, "like");
 });
 function deleteClip(c) {
@@ -707,7 +662,7 @@ function renderProfile() {
   $("#profile").innerHTML = `
     <div class="prof-head">${avatar(u, 96)}<div style="min-width:0"><h2>${esc(u.name)}</h2><div class="handle">@${esc(u.handle)}</div>
       <div class="prof-actions">${mine ? `<button class="btn sec" data-action="editprof">Modifier le profil</button><button class="btn sec" data-action="account" aria-label="Compte">${"Compte"}</button>`
-        : u === GONE ? "" : `<button class="btn ${isFollowing(S.session, u.id) ? "sec" : "primary"}" data-follow="${u.id}">${isFollowing(S.session, u.id) ? "Abonné" : "Suivre"}</button>${u.demo ? (u.yt ? `<a class="btn sec" href="${esc(u.yt)}" target="_blank" rel="noopener">Sa chaîne ↗</a>` : "") : `<button class="btn sec" id="pMsg">Message</button>`}`}</div></div></div>
+        : u === GONE ? "" : `<button class="btn ${isFollowing(S.session, u.id) ? "sec" : "primary"}" data-follow="${u.id}">${isFollowing(S.session, u.id) ? "Abonné" : "Suivre"}</button>${u.demo ? "" : `<button class="btn sec" id="pMsg">Message</button>`}`}</div></div></div>
     ${u.bio ? `<p class="bio">${esc(u.bio)}</p>` : mine ? `<p class="bio" style="color:var(--muted)">Ajoute une bio pour dire à quoi tu joues.</p>` : ""}
     ${tags.length ? `<div class="gtags">${tags.map(p => `<button class="gtag" data-copy="${esc(u.tags[p.k])}" title="Copier"><b style="--pc:${p.c}">${p.label}</b>${esc(u.tags[p.k])}</button>`).join("")}</div>` : ""}
     <div class="stats"><span><b>${fmt(followers(u.id))}</b>abonnés</span><span><b>${fmt(followingCount(u.id))}</b>abonnements</span><span><b>${fmt(likes)}</b>j'aime</span><span><b>${fmt(hypes)}</b>hypes reçus</span></div>

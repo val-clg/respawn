@@ -13,3 +13,4 @@ _test
 *.mp4
 !assets/*.mp4
 !hf-*/assets/*.mp4
+!assets/clips/*.mp4
