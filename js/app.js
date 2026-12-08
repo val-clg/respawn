@@ -34,6 +34,9 @@ function errMsg(e) {
 // Optimistic write: the screen already changed; if the server refuses, undo and say why.
 function remote(p, undo) { if (!cloud || !p) return; Promise.resolve(p).catch(e => { console.warn(e); undo && undo(); toast(errMsg(e)); afterSync(); }); }
 const DAY = 864e5;
+const loadScript = src => new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.async = true; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js";
+const HLS_JS = "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
 function ago(ts) { const s = (Date.now() - ts) / 1000; if (s < 60) return "à l'instant"; if (s < 3600) return Math.floor(s / 60) + " min"; if (s < 86400) return Math.floor(s / 3600) + " h"; if (s < 604800) return Math.floor(s / 86400) + " j"; return new Date(ts).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); }
 const hhmm = ts => new Date(ts).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2200); }
@@ -182,16 +185,26 @@ const Player = {
     if (!c.demo || v._on) return;
     v._on = true; v.autoplay = true;
     const pl = v.closest(".player"); pl?.classList.add("loading");
-    v.addEventListener("playing", () => pl?.classList.remove("loading"));
+    const ready = () => { pl?.classList.remove("loading"); clearTimeout(v._slow); };
+    if (!v._wired) {
+      v._wired = true;
+      v.addEventListener("playing", () => { ready(); pl?.classList.remove("is-paused"); });
+      ["canplay", "loadeddata"].forEach(ev => v.addEventListener(ev, () => { ready(); if (v.paused) v.play().catch(() => pl?.classList.add("is-paused")); }));
+      v.addEventListener("error", () => { ready(); pl?.classList.add("is-paused"); });
+    }
+    clearTimeout(v._slow);
+    v._slow = setTimeout(() => { if (pl?.classList.contains("loading")) { pl.classList.remove("loading"); pl.classList.add("is-paused"); } }, 10000);
     if (v.canPlayType("application/vnd.apple.mpegurl")) v.src = c.hls + "#t=" + c.start;
-    else if (window.Hls?.isSupported()) {
+    else (window.Hls ? Promise.resolve() : (Player._lib ||= loadScript(HLS_JS))).then(() => {
+      if (!v._on || !window.Hls?.isSupported()) return ready();
       const h = new Hls({ startPosition: c.start, maxBufferLength: 10, capLevelToPlayerSize: true, startLevel: 2 });
       h.loadSource(c.hls); h.attachMedia(v); v._hls = h;
-      h.on(Hls.Events.MANIFEST_PARSED, () => v.play().catch(() => {}));
-    }
+      h.on(Hls.Events.MANIFEST_PARSED, () => v.play().catch(() => { ready(); pl?.classList.add("is-paused"); }));
+      h.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) { ready(); pl?.classList.add("is-paused"); } });
+    }).catch(ready);
   },
   detach(v) {
-    if (!v._on) return; v._on = false; v.autoplay = false;
+    if (!v._on) return; v._on = false; v.autoplay = false; clearTimeout(v._slow);
     if (v._hls) { v._hls.destroy(); v._hls = null; }
     v.removeAttribute("src"); v.load();
   },
@@ -934,6 +947,7 @@ $("#uPost").onclick = async () => {
 /* ================= auth ================= */
 let suAvatar = "", suPending = null;
 function showAuth(mode) {
+  $("#boot")?.remove();
   $("#auth").classList.remove("hidden");
   ["authAccounts", "signup1", "signup2", "loginForm"].forEach(id => $("#" + id).classList.add("hidden"));
   if (cloud && mode !== "profile") { $("#liPass").value = ""; $("#liMsg").textContent = ""; $("#loginForm").classList.remove("hidden"); return; }
@@ -980,6 +994,7 @@ $("#toSignup").onclick = () => showAuth("signup");
 $("#toLogin").onclick = () => showAuth("list");
 $("#authList").onclick = e => { const b = e.target.closest("[data-login]"); if (b) login(b.dataset.login); };
 function login(id) {
+  $("#boot")?.remove();
   S.session = id; if (!cloud) store.set("session", id); $("#auth").classList.add("hidden");
   S.view = "feed"; S.filter = null; S.convId = null; S.ex = { games: [], cats: [] };
   renderMe(); renderTaste(); renderSuggest(); renderBadges(); setView("feed");
@@ -1039,14 +1054,12 @@ async function cloudEnter(uid) {
 
 /* ================= boot ================= */
 (async function boot() {
-  try { CATALOG = await (await fetch("assets/games.json")).json(); } catch (e) { CATALOG = []; }
-  CATALOG.forEach(g => GAME_IDX.set(g.id, g));
-  const demoClips = await DEMO.load();
+  const cloudP = CLOUD ? (window.supabase ? Promise.resolve() : loadScript(SUPABASE_JS)).then(() => import("./cloud.js")).then(m => m.createCloud(CFG)).catch(e => { console.warn(e); return null; }) : Promise.resolve(null);
+  const [cat, demoClips, cl] = await Promise.all([fetch("assets/games.json").then(r => r.json()).catch(() => []), DEMO.load(), cloudP]);
+  CATALOG = cat; CATALOG.forEach(g => GAME_IDX.set(g.id, g));
   S.users = S.users.filter(u => !u.demo).concat(DEMO.users);
-  if (CLOUD) {
-    try { cloud = (await import("./cloud.js")).createCloud(CFG); }
-    catch (e) { console.warn(e); toast("Impossible de joindre le serveur. Vérifie ta connexion."); }
-  }
+  cloud = cl;
+  if (CLOUD && !cloud) toast("Impossible de joindre le serveur. Vérifie ta connexion.");
   if (cloud) {
     $("#acSwitch").classList.add("hidden");
     let uid = null; try { uid = await cloud.session(); } catch (e) {}

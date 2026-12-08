@@ -1,5 +1,6 @@
 // Supabase adapter: turns database rows into the shapes app.js already uses, and back.
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/+esm";
+// The Supabase library is loaded by app.js as one file (faster on phones than many small modules).
+const { createClient } = window.supabase;
 
 export function createCloud(cfg) {
   const sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
