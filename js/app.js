@@ -123,7 +123,7 @@ const myTaste = () => (S.taste[S.session] ||= { games: {}, cats: {} });
 
 
 /* ================= starter content =================
-   Starter accounts post short silent vertical clips cut from official gameplay footage,
+   Starter accounts post short vertical clips (with their original sound) cut from official gameplay footage,
    hosted with the site (assets/clips) so they start at once.
    About half are there on first launch, the rest appear one by one over ~10 days.
    Counters start at zero: only real interactions count. They stay on this device.
@@ -344,12 +344,24 @@ function leaveClip(el) {
 }
 const io = new IntersectionObserver(es => es.forEach(e => {
   const v = e.target.querySelector("video"); if (!v) return;
-  if (e.isIntersecting && e.intersectionRatio > .6) { arm(v); arm(e.target.nextElementSibling?.querySelector("video"), true); if (active && active !== e.target) leaveClip(active); active = e.target; seenAt = performance.now(); v.muted = S.muted; Player.attach(v, clipById(e.target.dataset.id)); e.target.classList.add("on"); v.play().then(() => e.target.querySelector(".player").classList.remove("is-paused")).catch(() => {}); }
+  if (e.isIntersecting && e.intersectionRatio > .6) { arm(v); arm(e.target.nextElementSibling?.querySelector("video"), true); if (active && active !== e.target) leaveClip(active); active = e.target; seenAt = performance.now(); v.muted = S.muted; Player.attach(v, clipById(e.target.dataset.id)); e.target.classList.add("on");
+    const ok = () => e.target.querySelector(".player").classList.remove("is-paused");
+    v.play().then(ok).catch(() => { if (!v.muted) { v.muted = true; S.muted = true; $$("[data-sound]").forEach(x => x.innerHTML = icon("muted")); v.play().then(ok).catch(() => {}); } }); }
   else { v.pause(); e.target.classList.remove("on"); Player.detach(v); if (active === e.target) { leaveClip(active); active = null; } }
 }), { threshold: [.6] });
 
 // clips hosted with the site load only near the screen: the one shown, plus the next one in advance
 function arm(v, ahead) { if (!v?.dataset.src || v.getAttribute("src")) return; v.preload = "auto"; v.src = v.dataset.src; if (ahead) v.load(); }
+/* sound: browsers start videos muted; the first touch turns sound on (unless the user switched it off before) */
+function setMuted(m) {
+  S.muted = m; $$(".feed video").forEach(x => x.muted = m); $$("[data-sound]").forEach(x => x.innerHTML = icon(m ? "muted" : "sound"));
+  const v = active?.querySelector("video"); if (v && !m && v.paused) v.play().catch(() => {});
+}
+["pointerdown", "touchend", "keydown"].forEach(ev => addEventListener(ev, function first(e) {
+  if (e.target.closest?.("[data-sound]")) return;
+  if (store.get("soundPref", "on") === "on" && S.muted) setMuted(false);
+  ["pointerdown", "touchend", "keydown"].forEach(x => removeEventListener(x, first, true));
+}, true));
 function renderFeed() {
   $("#newPill")?.classList.remove("show");
   const feed = $("#feed"), list = feedList();
@@ -420,7 +432,7 @@ $("#feed").addEventListener("click", e => {
   const v = sec.querySelector("video"), pl = sec.querySelector(".player");
   const center = el => { const r = el.querySelector(".ic").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   let b;
-  if (e.target.closest("[data-sound]")) { S.muted = !S.muted; $$(".feed video").forEach(x => x.muted = S.muted); $$("[data-sound]").forEach(x => x.innerHTML = icon(S.muted ? "muted" : "sound")); return; }
+  if (e.target.closest("[data-sound]")) { setMuted(!S.muted); store.set("soundPref", S.muted ? "off" : "on"); return; }
   if ((b = e.target.closest("[data-like]"))) return toggleLike(c, ...center(b));
   if ((b = e.target.closest("[data-hype]"))) return toggleHype(c, ...center(b));
   if (e.target.closest("[data-comments]")) return openComments(c);
