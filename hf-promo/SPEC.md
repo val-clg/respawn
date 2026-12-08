@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | hook | 0–3,2 s | « Ton meilleur clip / mérite un public. » ; dessous, une carte clip (vidéo de la manette 3D de Respawn) avec le compteur de j'aime qui monte de 248 à 1,2 k |
 | feed | 3,2–7,6 s | la carte remplit l'écran : double-tape → cœurs, 1,2 k → 1,3 k ; le bouton Hype devient jaune, l'étiquette « Hypé ×3 » arrive ; « Like. Commente. Hype. » mot par mot |
-| explore | 7,6–11,2 s | « 982 jeux » (compteur), puces de genres, 6 pochettes en cascade avec inclinaison ; FC 27 se sélectionne |
+| explore | 7,6–11,2 s | « 982 jeux. » (compteur), puces de genres, 6 pochettes en cascade avec inclinaison ; FC 27 se sélectionne |
 | lobby | 11,2–15,6 s | « Trouve ton adversaire. » ; carte lobby 1v1 EA FC 27, PlayStation, 1/2 → un joueur rejoint → 2/2, « Complet » ; les identifiants PSN des deux joueurs apparaissent |
 | qg | 15,6–19,6 s | « Ton QG. Ton vocal. » ; en-tête du QG, salon « Vocal » 4/8, quatre tuiles d'avatars qui s'allument quand ils parlent |
-| end | 19,6–23 s | l'icône Respawn arrive avec un rebond, le nom s'écrit, « Le réseau des clips de jeux vidéo. », l'adresse val-clg.github.io tenue 2 s |
+| end | 19,6–23 s | l'icône Respawn arrive avec un rebond, le nom s'écrit, « Le réseau des clips de jeux vidéo. », l'adresse playrespawn.fr tenue 2 s |
