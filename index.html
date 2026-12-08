@@ -46,6 +46,11 @@
   <symbol id="i-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9V6a3 3 0 0 1 5.6-1.5M15 10v1a3 3 0 0 1-4.6 2.5M5 11a7 7 0 0 0 11.3 5.5M19 11a7 7 0 0 1-.6 2.8M12 18v3M3 3l18 18"/></symbol>
+  <symbol id="i-phone-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15.5c5-4.6 13-4.6 18 0l-2.2 2.6-3.6-1.4v-2.4a12 12 0 0 0-6.4 0v2.4l-3.6 1.4z"/></symbol>
+  <symbol id="i-swords" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 6.5 14 2h3v3l-4.5 4.5M5 14l-2 2M7 17l-3 3"/></symbol>
+  <symbol id="i-chats" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5h12v9H7l-4 3zM9 17h8l4 3V9h-3"/></symbol>
   <symbol id="i-ios-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></symbol>
   <symbol id="i-addsq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
   <symbol id="i-kebab" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></symbol>
@@ -108,12 +113,27 @@
     </div>
 
     <div class="page hidden" id="profile"></div>
+    <div class="page spage hidden" id="p-hub"></div>
+    <div class="spage chatpage hidden" id="p-chan"></div>
+    <div class="spage chatpage hidden" id="p-voice"></div>
+    <div class="page spage hidden" id="p-lobbies">
+      <div class="lob-head"><h2 class="title">Lobbies</h2><button class="btn primary sm" data-soc="newlobby"><svg width="16" height="16"><use href="#i-plus"/></svg>Créer</button></div>
+      <p class="sub">Trouve des joueurs pour une partie : rejoins un lobby ou crée le tien.</p>
+      <label class="search"><svg><use href="#i-search"/></svg><input id="lobbySearch" placeholder="Chercher un jeu, un mode…" autocomplete="off"></label>
+      <div class="chips scroll" id="lobbyChips" style="margin-top:12px"></div>
+      <div id="lobbyList" class="lobby-list"></div>
+    </div>
+    <div class="page spage hidden" id="p-lobby"></div>
+    <button class="voice-bar hidden" id="voiceBar"></button>
+
 
     <div class="inbox hidden" id="inbox">
       <div class="seg" id="seg">
-        <button data-view="activity">Notifications<span class="badge" data-badge="notif"></span></button>
+        <button data-view="hubs">QG</button>
         <button data-view="messages">Messages<span class="badge" data-badge="msg"></span></button>
+        <button data-view="activity">Notifs<span class="badge" data-badge="notif"></span></button>
       </div>
+      <div class="activity hidden" id="hubsPane"></div>
       <div class="activity" id="activity"></div>
       <div class="msgs hidden" id="msgs">
         <div class="clist2">
@@ -127,9 +147,9 @@
 
   <nav class="tabbar">
     <button data-view="feed" class="on"><svg><use href="#i-home"/></svg>Accueil</button>
-    <button data-view="explore"><svg><use href="#i-compass"/></svg>Explorer</button>
+    <button data-view="lobbies" data-also="lobby"><svg><use href="#i-swords"/></svg>Lobbies</button>
     <button data-action="upload" class="plus" aria-label="Publier un clip"><svg><use href="#i-plus"/></svg></button>
-    <button data-view="activity" data-also="messages"><svg><use href="#i-inbox"/></svg>Boîte<span class="badge" data-badge="all"></span></button>
+    <button data-view="hubs" data-also="messages,activity,hub,chan,voice"><svg><use href="#i-chats"/></svg>Social<span class="badge" data-badge="all"></span></button>
     <button data-view="me"><svg><use href="#i-user"/></svg>Profil</button>
   </nav>
 
@@ -201,6 +221,7 @@
   <div class="sheet">
     <h2>Publier un clip</h2>
     <p class="sub">MP4 ou MOV, vertical ou horizontal, jusqu'à 7 minutes. Les grosses vidéos sont compressées automatiquement.</p>
+    <button type="button" class="link" id="clipGuideBtn" style="margin-top:8px">Tes clips sont sur ta console ou ton PC ?</button>
     <label class="drop" id="drop"><strong>Glisse ta vidéo ici</strong>ou clique pour choisir un fichier<input type="file" accept="video/*" id="file" hidden></label>
     <div class="preview" id="preview"><video id="pv" muted loop playsinline autoplay></video></div>
     <div class="field"><label for="uTitle">Légende</label><input id="uTitle" maxlength="140" placeholder="Ace en 1v5, aucune chance"></div>
@@ -270,6 +291,92 @@
   </div>
 </div>
 
+
+<div class="scrim" id="newhub">
+  <div class="sheet">
+    <h2>Créer un QG</h2>
+    <p class="sub">Ton serveur à toi : des salons pour écrire, d'autres pour parler en vocal.</p>
+    <div class="avpick"><label class="pick-ic" id="nhPrev" for="nhFile" title="Changer l'image"></label><input type="file" accept="image/*" id="nhFile" hidden>
+      <div><label class="btn sec sm" for="nhFile" style="cursor:pointer">Ajouter une image</label><small>Ou choisis une couleur</small><div class="swatches" id="nhColors"></div></div></div>
+    <div class="field"><label for="nhName">Nom du QG</label><input id="nhName" maxlength="40" placeholder="La Team du vendredi"></div>
+    <div class="field"><label for="nhAbout">Description · facultatif</label><input id="nhAbout" maxlength="200" placeholder="On joue à Rocket League tous les soirs"></div>
+    <label class="toggle"><input type="checkbox" id="nhPublic" checked><span></span><b>Public</b><small>Tout le monde peut le trouver et le rejoindre. Sinon, seulement avec le code d'invitation.</small></label>
+    <div class="row"><button class="btn ghost" data-close="newhub">Annuler</button><button class="btn primary" id="nhGo" disabled>Créer le QG</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="joincode">
+  <div class="sheet sm">
+    <h2>Rejoindre un QG</h2>
+    <p class="sub">Entre le code d'invitation qu'on t'a envoyé.</p>
+    <div class="field"><label for="jcCode">Code</label><input id="jcCode" maxlength="20" placeholder="ex. a1b2c3d4" autocapitalize="off" autocomplete="off"></div>
+    <div class="row"><button class="btn ghost" data-close="joincode">Annuler</button><button class="btn primary" id="jcGo">Rejoindre</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="hubmenu">
+  <div class="sheet sm">
+    <h2>QG</h2>
+    <h4>Inviter des joueurs</h4>
+    <div class="invite"><span>Code : <b id="hmCode"></b></span><button class="btn sec sm" id="hmCopy">Copier l'invitation</button></div>
+    <div id="hmOwner">
+      <h4>Réglages</h4>
+      <div class="field"><label for="hmName">Nom</label><input id="hmName" maxlength="40"></div>
+      <div class="field"><label for="hmAbout">Description</label><input id="hmAbout" maxlength="200"></div>
+      <label class="toggle"><input type="checkbox" id="hmPublic"><span></span><b>Public</b><small>Visible dans « Découvrir ».</small></label>
+      <div class="row"><button class="btn danger" id="hmDelete">Supprimer le QG</button><button class="btn primary" id="hmSave">Enregistrer</button></div>
+    </div>
+    <div class="row"><button class="btn danger" id="hmLeave">Quitter le QG</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="newchan">
+  <div class="sheet sm">
+    <h2>Nouveau salon</h2>
+    <div class="field"><label for="ncnName">Nom du salon</label><input id="ncnName" maxlength="30" placeholder="stratégies"></div>
+    <label class="toggle"><input type="checkbox" id="ncnVoice"><span></span><b>Salon vocal</b><small>Pour parler en direct plutôt qu'écrire.</small></label>
+    <div class="row"><button class="btn ghost" data-close="newchan">Annuler</button><button class="btn primary" id="ncnGo">Créer</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="newlobby">
+  <div class="sheet">
+    <h2>Créer un lobby</h2>
+    <p class="sub">Dis à quoi tu veux jouer : les autres te rejoignent.</p>
+    <h4>Jeu</h4>
+    <label class="search small"><svg><use href="#i-search"/></svg><input id="nlSearch" placeholder="Chercher un jeu" autocomplete="off"></label>
+    <div class="covers upick" id="nlGames"></div>
+    <h4>Mode</h4>
+    <div class="chips" id="nlModes"></div>
+    <div class="field"><label for="nlTitle">Titre · facultatif</label><input id="nlTitle" maxlength="40" placeholder="ex. 1v1 FC 27, ranked chill"></div>
+    <div class="field"><label for="nlGoal">Objectif</label><input id="nlGoal" maxlength="200" placeholder="ex. Match tranquille, je joue le Real. Pas de rage quit."></div>
+    <h4>Plateforme</h4>
+    <div class="chips" id="nlPlats"></div>
+    <h4>Nombre de joueurs</h4>
+    <div class="stepper"><button type="button" data-step="-1" aria-label="Moins">−</button><b id="nlMax">2</b><button type="button" data-step="1" aria-label="Plus">+</button></div>
+    <h4>Quand</h4>
+    <div class="chips" id="nlWhen"></div>
+    <div class="field"><input type="datetime-local" id="nlTime" class="hidden"></div>
+    <div class="row"><button class="btn ghost" data-close="newlobby">Annuler</button><button class="btn primary" id="nlGo" disabled>Créer le lobby</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="intro">
+  <div class="sheet sm intro"><div id="introBody"></div><div class="row"><button class="btn primary wide" data-close="intro">Compris</button></div></div>
+</div>
+
+<div class="scrim" id="clipguide">
+  <div class="sheet">
+    <h2>Récupérer tes clips</h2>
+    <p class="sub">Tes clips sont sur ta console ou ton PC ? Voici comment les avoir sur ton téléphone, puis les publier.</p>
+    <div class="install-tip"><b>PlayStation 5</b>Sur la PS5 : Paramètres → Captures et diffusions → Captures → active « Téléchargement automatique ». Puis, sur ton téléphone, ouvre l'app <b>PlayStation App</b> → Bibliothèque → Captures, et enregistre la vidéo.</div>
+    <div class="install-tip"><b>Xbox</b>Les captures partent en ligne toutes seules. Sur ton téléphone, ouvre l'app <b>Xbox</b> → ta bibliothèque → Captures, puis « Enregistrer ».</div>
+    <div class="install-tip"><b>Nintendo Switch</b>Sur la console : Album → choisis la vidéo → Publier/Envoyer → « Envoyer vers un smartphone », puis scanne le QR code avec ton téléphone.</div>
+    <div class="install-tip"><b>PC</b>Enregistre avec Steam (enregistrement de partie), NVIDIA (Alt+F10 pour les 30 dernières secondes), AMD (Ctrl+Maj+S) ou la Xbox Game Bar (Win+Alt+R). Ensuite, ouvre Respawn sur ton PC et publie directement depuis le navigateur.</div>
+    <div class="row"><button class="btn primary" data-close="clipguide">OK</button></div>
+  </div>
+</div>
+
 <div class="scrim" id="newchat">
   <div class="sheet sm">
     <h2 id="ncTitle">Nouveau message</h2>
@@ -329,6 +436,7 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
+<script src="js/social.js"></script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>

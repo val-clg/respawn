@@ -482,18 +482,20 @@ function setView(v, opts = {}) {
   if (!["results", "single"].includes(v) && FEEDS.concat("explore").includes(v)) S.prev = v;
   S.view = v;
   const tab = v === "results" ? "explore" : v === "single" ? S.prev : v === "profile" && S.profileUid === S.session ? "me" : v;
-  $$("[data-view]").forEach(b => { if (b.closest(".nav,.tabbar,.topbar,.seg")) b.classList.toggle("on", b.dataset.view === tab || b.dataset.also === tab); });
-  const isFeed = FEEDS.includes(v), isInbox = v === "activity" || v === "messages";
+  $$("[data-view]").forEach(b => { if (b.closest(".nav,.tabbar,.topbar,.seg")) b.classList.toggle("on", b.dataset.view === tab || (b.dataset.also || "").split(",").includes(tab)); });
+  const isFeed = FEEDS.includes(v), isInbox = ["activity", "messages", "hubs"].includes(v);
+  $$(".spage").forEach(el => el.classList.toggle("hidden", el.id !== "p-" + v));
   $("#search").classList.toggle("hidden", v !== "search"); if (v === "search") { renderSearch(); setTimeout(() => $("#sInput").focus(), 30); }
   $("#feed").classList.toggle("hidden", !isFeed); $("#explore").classList.toggle("hidden", v !== "explore"); $("#profile").classList.toggle("hidden", v !== "profile"); $("#inbox").classList.toggle("hidden", !isInbox);
   $("#topbar").classList.toggle("hidden", !(isFeed || v === "explore")); $("#filterbar").classList.toggle("hidden", !(v === "results" || v === "single"));
   $("#app").classList.toggle("wide", v === "profile" || isInbox);
   if (!isFeed) { if (active) leaveClip(active); active = null; $$(".feed video").forEach(x => x.pause()); }
-  const shown = isFeed ? $("#feed") : v === "explore" ? $("#explore") : v === "profile" ? $("#profile") : v === "search" ? $("#search") : $("#inbox");
+  const shown = isFeed ? $("#feed") : v === "explore" ? $("#explore") : v === "profile" ? $("#profile") : v === "search" ? $("#search") : $("#p-" + v) || $("#inbox");
   shown.classList.remove("anim", "view-in"); void shown.offsetWidth; shown.classList.add("anim", "view-in"); clearTimeout(shown._a); shown._a = setTimeout(() => shown.classList.remove("anim"), 800);
   if (isFeed) renderFeed(); if (v === "explore") renderExplore(); if (v === "profile") renderProfile();
   if (isInbox) renderInbox(v, opts);
   if (v === "results") { const f = S.filter, parts = [...f.games.map(id => gameById(id).name), ...f.cats.map(id => catById(id).name)]; $("#filterText").innerHTML = `Filtré : <b>${esc(parts.join(" · "))}</b>`; $("#filterEdit").classList.remove("hidden"); }
+  window.Social?.render(v);
   if (v === "single") { const c = clipById(S.single); $("#filterText").innerHTML = c ? `Clip de <b>@${esc(userById(c.uid).handle)}</b>` : "Clip"; $("#filterEdit").classList.add("hidden"); }
 }
 function openClip(id) { S.single = id; setView("single"); }
@@ -711,9 +713,9 @@ $("#acDelete").onclick = async () => {
 };
 
 /* ================= inbox: notifications ================= */
-const NTYPES = { like: ["heart", "var(--like)", "a aimé ton clip"], comment: ["chat", "var(--accent)", "a commenté"], hype: ["bolt", "var(--hype)", "a hypé ton clip, il remonte dans Pour toi"], follow: ["user", "var(--accent)", "s'est abonné à toi"], cmlike: ["heart", "var(--like)", "a aimé ton commentaire"] };
+const NTYPES = { like: ["heart", "var(--like)", "a aimé ton clip"], comment: ["chat", "var(--accent)", "a commenté"], hype: ["bolt", "var(--hype)", "a hypé ton clip, il remonte dans Pour toi"], follow: ["user", "var(--accent)", "s'est abonné à toi"], cmlike: ["heart", "var(--like)", "a aimé ton commentaire"], lobby: ["swords", "var(--accent)", "a rejoint ton lobby"] };
 function renderInbox(v, opts) {
-  $("#activity").classList.toggle("hidden", v !== "activity"); $("#msgs").classList.toggle("hidden", v !== "messages");
+  $("#activity").classList.toggle("hidden", v !== "activity"); $("#msgs").classList.toggle("hidden", v !== "messages"); $("#hubsPane").classList.toggle("hidden", v !== "hubs");
   if (v === "activity") renderActivity(); else { if (opts.conv) S.convId = opts.conv; renderConvs(); renderThread(); }
   renderBadges();
 }
@@ -737,7 +739,7 @@ $("#activity").addEventListener("click", e => {
   let t;
   if (e.target.closest("[data-follow],[data-user]")) return;
   if ((t = e.target.closest("[data-af]"))) { S.actFilter = t.dataset.af; return renderActivity(); }
-  if ((t = e.target.closest("[data-n]"))) { const n = S.notifs.find(x => x.id === t.dataset.n); if (!n) return; if (n.type === "follow") return openProfile(n.from); if (n.clipId) { S.back = "activity"; openClip(n.clipId); if (n.type === "comment" || n.type === "cmlike") { const c = clipById(n.clipId); if (c) openComments(c); } } }
+  if ((t = e.target.closest("[data-n]"))) { const n = S.notifs.find(x => x.id === t.dataset.n); if (!n) return; if (n.type === "follow") return openProfile(n.from); if (n.type === "lobby") return setView("lobbies"); if (n.clipId) { S.back = "activity"; openClip(n.clipId); if (n.type === "comment" || n.type === "cmlike") { const c = clipById(n.clipId); if (c) openComments(c); } } }
 });
 
 /* ================= inbox: messages ================= */
