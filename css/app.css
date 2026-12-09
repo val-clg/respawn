@@ -389,7 +389,7 @@ mark{background:rgba(145,70,255,.35);color:inherit;border-radius:3px;padding:0 1
 
 /* ---------- auth ---------- */
 .auth{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
-.auth .hero{position:relative;height:34%;min-height:220px;flex:none;background:#0b0b0c;overflow:hidden}
+.auth .hero{position:relative;height:40%;min-height:240px;flex:none;background:#0b0b0c;overflow:hidden}
 .auth .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:fadeIn .8s ease both}
 .auth .hero::after{content:"";position:absolute;inset:auto 0 0;height:50%;background:linear-gradient(transparent,var(--bg))}
 .auth .hero .logo{position:absolute;top:calc(18px + var(--top));left:18px;z-index:1;font-weight:800;font-size:18px;letter-spacing:-.03em}
@@ -643,3 +643,6 @@ h2 .vbadge{width:20px;height:20px;vertical-align:-3px}
   text-shadow:2px 2px 0 #ff4fa0,0 0 10px rgba(255,210,63,.45)}
 .tabbar.pad .badge{top:-3px;right:4px}
 @media (prefers-reduced-motion:reduce){.tabbar.pad .plus{animation:none}}
+
+/* manette 3D Klutchy sur la page d'installation */
+.gate .gate-pad{display:block;width:min(100%,340px);aspect-ratio:4/3;object-fit:cover;margin:-6px auto 4px;border-radius:24px;-webkit-mask-image:radial-gradient(75% 70% at 50% 48%,#000 55%,transparent 100%);mask-image:radial-gradient(75% 70% at 50% 48%,#000 55%,transparent 100%);pointer-events:none}
