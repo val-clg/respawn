@@ -155,25 +155,18 @@
       <button data-view="activity" style="--i:3"><svg><use href="#i-bell"/></svg><span>Activité</span><span class="badge" data-badge="notif"></span></button>
     </div>
     <svg class="pad-shell" viewBox="0 0 400 130" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="padFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b2a78"/><stop offset=".45" stop-color="#2a1747"/><stop offset="1" stop-color="#140a22"/></linearGradient>
-        <radialGradient id="padSheen" cx=".28" cy="0" r=".7"><stop offset="0" stop-color="#e2a8ff" stop-opacity=".38"/><stop offset="1" stop-color="#e2a8ff" stop-opacity="0"/></radialGradient>
-        <radialGradient id="padTeal" cx=".85" cy="1" r=".6"><stop offset="0" stop-color="#5ff0d2" stop-opacity=".16"/><stop offset="1" stop-color="#5ff0d2" stop-opacity="0"/></radialGradient>
-      </defs>
-      <rect x="38" y="0" width="76" height="18" rx="9" fill="#5b3790"/>
-      <rect x="286" y="0" width="76" height="18" rx="9" fill="#5b3790"/>
+      <defs><linearGradient id="padFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17171b"/><stop offset=".5" stop-color="#0f0f12"/><stop offset="1" stop-color="#0b0b0d"/></linearGradient></defs>
+      <rect x="38" y="1" width="76" height="16" rx="8" fill="#1d1d22"/>
+      <rect x="286" y="1" width="76" height="16" rx="8" fill="#1d1d22"/>
       <path id="padBody" d="M0 130 V40 C0 18 12 8 34 8 H120 C138 8 146 22 166 22 H234 C254 22 262 8 280 8 H366 C388 8 400 18 400 40 V130 Z" fill="url(#padFill)"/>
-      <path d="M0 130 V40 C0 18 12 8 34 8 H120 C138 8 146 22 166 22 H234 C254 22 262 8 280 8 H366 C388 8 400 18 400 40 V130 Z" fill="url(#padSheen)"/>
-      <path d="M0 130 V40 C0 18 12 8 34 8 H120 C138 8 146 22 166 22 H234 C254 22 262 8 280 8 H366 C388 8 400 18 400 40 V130 Z" fill="url(#padTeal)"/>
-      <path d="M0 40 C0 18 12 8 34 8 H120 C138 8 146 22 166 22 H234 C254 22 262 8 280 8 H366 C388 8 400 18 400 40" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+      <path d="M0 40 C0 18 12 8 34 8 H120 C138 8 146 22 166 22 H234 C254 22 262 8 280 8 H366 C388 8 400 18 400 40" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="1" vector-effect="non-scaling-stroke"/>
     </svg>
-    <span class="pad-sticker" aria-hidden="true">KLUTCH!</span>
     <span class="pad-leds" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span>
-    <button class="pb on" aria-label="Accueil" data-view="feed" style="--i:0"><svg><use href="#i-home"/></svg><b>Accueil</b></button>
-    <button class="pb" aria-label="Lobbies" data-view="lobbies" data-also="lobby" style="--i:1"><svg><use href="#i-swords"/></svg><b>Lobbies</b></button>
+    <button class="pb on" aria-label="Accueil" data-view="feed" style="--i:0"><span class="pi"><svg><use href="#i-home"/></svg></span><b>Accueil</b></button>
+    <button class="pb" aria-label="Lobbies" data-view="lobbies" data-also="lobby" style="--i:1"><span class="pi"><svg><use href="#i-swords"/></svg></span><b>Lobbies</b></button>
     <button data-action="upload" class="plus" aria-label="Publier un clip"><svg><use href="#i-plus"/></svg></button>
-    <button class="pb" aria-label="Social" data-view="hubs" data-also="messages,activity,hub,chan,voice" style="--i:2"><svg><use href="#i-chats"/></svg><b>Social</b><span class="badge" data-badge="all"></span></button>
-    <button class="pb" aria-label="Profil" data-view="me" style="--i:3"><svg><use href="#i-user"/></svg><b>Profil</b></button>
+    <button class="pb" aria-label="Social" data-view="hubs" data-also="messages,activity,hub,chan,voice" style="--i:2"><span class="pi"><svg><use href="#i-chats"/></svg></span><b>Social</b><span class="badge" data-badge="all"></span></button>
+    <button class="pb" aria-label="Profil" data-view="me" style="--i:3"><span class="pi"><svg><use href="#i-user"/></svg></span><b>Profil</b></button>
   </nav>
 
   <aside class="aside">

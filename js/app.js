@@ -1302,6 +1302,14 @@ addEventListener("appinstalled", () => { if (GATED) $("#gateNote").textContent =
   pad.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive: true });
   pad.addEventListener("touchmove", e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; if (dy < -18) { set(true); y0 = null; } else if (dy > 18) { set(false); y0 = null; } }, { passive: true });
   document.addEventListener("pointerdown", e => { if (!pad.contains(e.target)) set(false); }, true);
+  // pressing a button tips the controller slightly towards that side, like a real pad in your hands
+  let tt = 0;
+  pad.addEventListener("pointerdown", e => {
+    const b = e.target.closest(".pb,.plus"); if (!b) return;
+    const r = pad.getBoundingClientRect(), x = ((b.getBoundingClientRect().left + b.offsetWidth / 2) - r.left) / r.width - .5;
+    pad.style.setProperty("--tilt", (x * 3).toFixed(2) + "deg"); clearTimeout(tt); tt = setTimeout(() => pad.style.setProperty("--tilt", "0deg"), 160);
+    try { navigator.vibrate?.(5); } catch (e) {}
+  });
   // first time: show once that the controller opens
   if (!store.get("padSeen", false)) setTimeout(() => { if (me() && !$("#app").classList.contains("hidden")) { set(true); store.set("padSeen", true); } }, 2600);
 })();
