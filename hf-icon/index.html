@@ -40,7 +40,7 @@
       renderer.setSize(2048, 1024, false);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
+      renderer.toneMappingExposure = 1.2;
       renderer.setScissorTest(true);
 
       // ---------- coloured studio: the glass only shows what it reflects ----------
@@ -50,41 +50,69 @@
         const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide }));
         m.position.set(...pos); m.lookAt(...(look || [0, 0, 0])); envScene.add(m);
       };
-      panel("#ff7a2e", 3.2, 3, 9, [-6, 1, 2]);      // orange, left
-      panel("#2f6bff", 3.4, 3, 9, [6, -1, 2]);      // blue, right
-      panel("#ff2fd0", 2.6, 9, 2.2, [0, 6, -1]);    // magenta, top
-      panel("#2ff5e0", 2.4, 9, 2, [0, -6, 1]);      // cyan, bottom
+      panel("#ff7a2e", 5, 3, 9, [-6, 1, 2]);      // orange, left
+      panel("#2f6bff", 5.2, 3, 9, [6, -1, 2]);      // blue, right
+      panel("#ff2fd0", 4.5, 9, 2.2, [0, 6, -1]);    // magenta, top
+      panel("#2ff5e0", 4, 9, 2, [0, -6, 1]);      // cyan, bottom
       panel("#ffffff", 5.0, 2.2, 1.2, [-3, 4, 5]);  // white softbox, front top-left
       panel("#9146ff", 2.2, 6, 6, [0, 0, -7]);      // brand purple behind
-      panel("#ff9a3c", 2.4, 2.5, 5, [-4.5, -1.5, 5.5]); // warm front-left
-      panel("#3d8bff", 2.6, 2.5, 5, [4.5, 1.5, 5.5]);   // cool front-right
-      panel("#b84dff", 1.6, 4, 1.5, [0, -3.5, 6]);      // purple front-bottom
+      panel("#ff9a3c", 3.6, 2.5, 5, [-4.5, -1.5, 5.5]); // warm front-left
+      panel("#3d8bff", 4, 2.5, 5, [4.5, 1.5, 5.5]);   // cool front-right
+      panel("#b84dff", 3, 4, 1.5, [0, -3.5, 6]);      // purple front-bottom
       const pmrem = new THREE.PMREMGenerator(renderer);
       const env = pmrem.fromScene(envScene, 0.06).texture;
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color("#000000");
+      scene.background = new THREE.Color("#040208");
       scene.environment = env;
 
-      // ---------- the K: three capsules smoothly fused into one blown-glass body ----------
-      const R = 0.235, SK = 0.045, slant = (x, y) => [x + 0.2 * y, y];
-      const segs = [[[-0.46, -0.86], [-0.46, 0.86]], [[-0.4, -0.04], [0.52, 0.86]], [[-0.08, 0.27], [0.56, -0.86]]]
-        .map(([p0, p1]) => [slant(...p0), slant(...p1)]);
-      const segDist = (x, y, z, [[ax, ay], [bx, by]]) => {
-        const px = x - ax, py = y - ay, dx = bx - ax, dy = by - ay;
-        const h = Math.max(0, Math.min(1, (px * dx + py * dy) / (dx * dx + dy * dy)));
-        return Math.hypot(px - dx * h, py - dy * h, z) - R;
+      // ---------- the K: an angular, bevel-cut letter, inflated like blown glass ----------
+      const slant = (x, y) => [x + 0.22 * y, y];
+      const POLY = [
+        [-0.72, 0.84], [-0.56, 1.0], [-0.28, 1.0], [-0.28, 0.22], [0.3, 0.96], [1.06, 1.1],
+        [0.2, 0.06], [1.04, -1.08], [0.44, -0.94], [-0.28, -0.03], [-0.28, -1.02], [-0.72, -0.68],
+      ].map(([x, y]) => slant(x, y));
+      // signed distance to the polygon (negative inside)
+      const sdPoly = (px, py) => {
+        let d = Infinity, sgn = 1;
+        for (let i = 0, j = POLY.length - 1; i < POLY.length; j = i++) {
+          const [ax, ay] = POLY[i], [bx, by] = POLY[j];
+          const ex = bx - ax, ey = by - ay, wx = px - ax, wy = py - ay;
+          const h = Math.max(0, Math.min(1, (wx * ex + wy * ey) / (ex * ex + ey * ey)));
+          d = Math.min(d, Math.hypot(wx - ex * h, wy - ey * h));
+          const c1 = py >= ay, c2 = py < by, c3 = ex * wy > ey * wx;
+          if ((c1 && c2 && c3) || (!c1 && !c2 && !c3)) sgn = -sgn;
+        }
+        return sgn * d;
       };
-      const smin = (a, b) => -SK * Math.log(Math.exp(-a / SK) + Math.exp(-b / SK));
-      const RES = 140, SPAN = 1.32;
+      const HMAX = 0.3, WIN = 0.2;
+      const field3s = (s2, z) => {
+        const az = Math.abs(z);
+        const RIM = 0.05; // a rounded rim instead of a knife-thin edge: keeps the outline smooth
+        if (s2 >= 0) return Math.hypot(s2, Math.max(0, az - RIM)) - 0.0;
+        const u = Math.min(1, -s2 / WIN), h = RIM + (HMAX - RIM) * Math.sqrt(1 - (1 - u) * (1 - u));
+        return az - h;
+      };
+      const RES = 240, SPAN = 1.5;
       const buildK = (mat) => {
-        const mc = new MarchingCubes(RES, mat, false, false, 900000);
+        const mc = new MarchingCubes(RES, mat, false, false, 2500000);
         mc.isolation = 1;
         const h = RES / 2;
+        const S2 = new Float32Array(RES * RES);
+        for (let j = 0; j < RES; j++) for (let i = 0; i < RES; i++) S2[i + j * RES] = sdPoly(((i - h) / h) * SPAN, ((j - h) / h) * SPAN);
         for (let k = 0; k < RES; k++) for (let j = 0; j < RES; j++) for (let i = 0; i < RES; i++) {
-          const x = ((i - h) / h) * SPAN, y = ((j - h) / h) * SPAN, z = ((k - h) / h) * SPAN;
-          let d = segDist(x, y, z, segs[0]); d = smin(d, segDist(x, y, z, segs[1])); d = smin(d, segDist(x, y, z, segs[2]));
-          mc.field[i + j * RES + k * RES * RES] = 1 - d / 0.25;
+          const z = ((k - h) / h) * SPAN;
+          mc.field[i + j * RES + k * RES * RES] = 1 - field3s(S2[i + j * RES], z) / 0.08;
+        }
+        // soften the field a touch (separable box blur, twice per axis): smooth walls, no stair-steps on the rim
+        const F = mc.field, T = new Float32Array(F.length), N = RES, st = [1, N, N * N];
+        for (let pass = 0; pass < 6; pass++) {
+          const sd = st[pass % 3], src = pass % 2 ? T : F, dst = pass % 2 ? F : T;
+          for (let idx = 0; idx < F.length; idx++) {
+            const c = Math.floor(idx / sd) % N;
+            const a = c > 0 ? src[idx - sd] : src[idx], b = c < N - 1 ? src[idx + sd] : src[idx];
+            dst[idx] = (a + src[idx] + b) / 3;
+          }
         }
         mc.update();
         mc.scale.setScalar(SPAN);
@@ -93,19 +121,19 @@
       const glass = new THREE.MeshPhysicalMaterial({
         color: "#ffffff", metalness: 0, roughness: 0.06,
         transmission: 1, thickness: 0.5, ior: 1.5, dispersion: 8,
-        attenuationColor: new THREE.Color("#3a1a6e"), attenuationDistance: 0.6,
-        iridescence: 1, iridescenceIOR: 1.8, iridescenceThicknessRange: [180, 820],
-        clearcoat: 1, clearcoatRoughness: 0.04, specularIntensity: 1, envMapIntensity: 1.6,
+        attenuationColor: new THREE.Color("#d2b4ff"), attenuationDistance: 3,
+        iridescence: 1, iridescenceIOR: 2.1, iridescenceThicknessRange: [180, 820],
+        clearcoat: 1, clearcoatRoughness: 0.04, specularIntensity: 1, envMapIntensity: 2.4,
       });
       const k = new THREE.Group();
       k.add(buildK(glass));
       k.position.x = -0.02;
-      k.rotation.set(-0.1, 0.32, 0.0);
+      k.rotation.set(-0.12, 0.2, 0.0);
       scene.add(k);
 
       // a soft purple glow behind so the mark sits on a stage, not in a void
-      const glowTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, "rgba(120,50,230,0.55)"); g.addColorStop(0.55, "rgba(90,30,180,0.14)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-      const glow = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, toneMapped: false }));
+      const glowTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, "#5a1ab8"); g.addColorStop(0.25, "#2a0a63"); g.addColorStop(0.55, "#0c0420"); g.addColorStop(1, "#040208"); x.fillStyle = g; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+      const glow = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: glowTex }));
       glow.position.z = -2; scene.add(glow);
 
       const cam = (dist) => { const c = new THREE.PerspectiveCamera(30, 1, 0.1, 50); c.position.set(0, 0, dist); c.lookAt(0, 0, 0); return c; };
