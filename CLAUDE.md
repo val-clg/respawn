@@ -24,7 +24,7 @@ Deux personnes travaillent sur ce projet, chacune avec son propre Claude. Ce fic
 ## Structure
 
 - `index.html` : toute l'interface (une seule page), sprite d'icônes SVG (`#i-home`, `#i-bolt`…).
-- `css/app.css` : tout le style. Variables dans `:root` (`--bg`, `--accent: #9146ff`…).
+- `css/app.css` : tout le style. Variables dans `:root` (`--bg`, `--accent` blanc, `--accent-ink` pour le texte posé dessus…).
 - `js/config.js` : adresse et clé publique Supabase, `demo: false`.
 - `js/app.js` : cœur de l'appli (fil, « Pour toi », lecteur, upload, profil, menu manette du bas). Script classique, partage la portée globale avec `social.js`.
 - `js/social.js` : messages, groupes, QG, salons, lobbies, invitations.
@@ -61,8 +61,9 @@ Fichiers longs (`app.js` ~1300 lignes, `app.css` ~660) : lire la partie utile pl
 
 ## Choix déjà faits (à respecter)
 
-- Identité : nom **Klutchy**, logo = K anguleux en verre irisé sur fond sombre violet, couleur principale `#9146ff`.
-- Menu du bas sur mobile = **manette interactive** : toucher la manette ou la glisser vers le haut la fait remonter, les boutons ressortent et un tiroir de raccourcis (Explorer, Chercher, Messages, Activité) s'ouvre.
+- Identité : nom **Klutchy**, logo = K anguleux en verre irisé. Style de l'appli : **noir mat, minimaliste, sans violet** (fond `#0b0b0d`, accent blanc `#f4f4f5`, pas de dégradés ni de lueurs). Les seules couleurs : rouge des likes, or de la Hype, couleurs des rangs.
+- Menu du bas sur mobile = **manette interactive noire mate et discrète** (sans autocollant) : toucher la manette ou la glisser vers le haut la fait remonter, les boutons ressortent et un tiroir de raccourcis (Explorer, Chercher, Messages, Activité) s'ouvre. Elle penche un peu du côté du bouton touché.
+- Fil « Pour toi » en **cartes Plein cadre** : la vidéo remplit la carte, le cadre prend la couleur du rang du clip. La Hype fait monter le rang : commun (0), rare (1), épique (5), légendaire (15 Hypes), voir `TIERS` dans `app.js`. Actions dans une pilule en bas à droite (j'aime, bulle avec le nombre de commentaires, Hype, « ⋯ »). Pas de colonne de boutons à droite façon TikTok.
 - « Pour toi » : nouveau mélange à chaque lancement et à chaque toucher sur « Pour toi », les vidéos déjà vues passent derrière pendant ~2 jours, et le fil apprend les jeux, catégories et genres aimés.
 - Upload en arrière-plan (pastille de progression en haut), couverture au choix (image de la vidéo ou image importée), barre de progression déplaçable, fenêtres qui se ferment en glissant vers le bas.
 - Plus aucun faux contenu de démo : `demo: false`.
