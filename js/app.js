@@ -585,7 +585,7 @@ function setView(v, opts = {}) {
   S.view = v;
   const tab = v === "results" ? "explore" : v === "single" ? S.prev : v === "profile" && S.profileUid === S.session ? "me" : v;
   $$("[data-view]").forEach(b => { if (b.closest(".nav,.tabbar,.topbar,.seg")) b.classList.toggle("on", b.dataset.view === tab || (b.dataset.also || "").split(",").includes(tab)); });
-  { const tb = $$(".tabbar [data-view]"), i = tb.findIndex(b => b.classList.contains("on")); $$(".pad-leds i").forEach((l, j) => l.classList.toggle("on", j === i)); }
+  { const tb = $$(".tabbar > [data-view]"), i = tb.findIndex(b => b.classList.contains("on")); $$(".pad-leds i").forEach((l, j) => l.classList.toggle("on", j === i)); }
   const isFeed = FEEDS.includes(v), isInbox = ["activity", "messages", "hubs"].includes(v);
   $$(".spage").forEach(el => el.classList.toggle("hidden", el.id !== "p-" + v));
   $("#search").classList.toggle("hidden", v !== "search"); if (v === "search") { renderSearch(); setTimeout(() => $("#sInput").focus(), 30); }
@@ -1270,4 +1270,26 @@ addEventListener("appinstalled", () => { if (GATED) $("#gateNote").textContent =
   const hide = () => { if (sp.classList.contains("out")) return; sp.classList.add("out"); setTimeout(() => sp.remove(), 600); };
   if (seen || GATED || matchMedia("(prefers-reduced-motion: reduce)").matches) { sp.remove(); return; }
   setTimeout(hide, 1500); sp.addEventListener("click", hide);
+})();
+
+
+/* ---------- interactive controller menu: touch the pad (or swipe it up) and it lifts, buttons pop and a shortcut drawer slides out ---------- */
+(function padMenu() {
+  const pad = document.getElementById("pad"); if (!pad) return;
+  let t = 0, y0 = null;
+  const set = on => {
+    if (pad.classList.contains("open") === on) { if (on) arm(); return; }
+    pad.classList.toggle("open", on); if (on) { arm(); try { navigator.vibrate?.(8); } catch (e) {} } else clearTimeout(t);
+  };
+  const arm = () => { clearTimeout(t); t = setTimeout(() => set(false), 4500); };
+  pad.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (b) { if (pad.classList.contains("open")) setTimeout(() => set(false), 140); return; }
+    set(!pad.classList.contains("open"));
+  });
+  pad.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive: true });
+  pad.addEventListener("touchmove", e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; if (dy < -18) { set(true); y0 = null; } else if (dy > 18) { set(false); y0 = null; } }, { passive: true });
+  document.addEventListener("pointerdown", e => { if (!pad.contains(e.target)) set(false); }, true);
+  // first time: show once that the controller opens
+  if (!store.get("padSeen", false)) setTimeout(() => { if (me() && !$("#app").classList.contains("hidden")) { set(true); store.set("padSeen", true); } }, 2600);
 })();

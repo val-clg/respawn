@@ -602,47 +602,60 @@ h2 .vbadge{width:20px;height:20px;vertical-align:-3px}
 #feed.refresh .clip:first-child .player{animation:feedIn .45s var(--ease) both}
 @keyframes feedIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 
-/* ===== Menu du bas façon manette Klutchy ===== */
-.tabbar.pad{height:calc(78px + var(--bottom));border-top:0;background:transparent;padding:10px 14px var(--bottom);align-items:center;overflow:visible;isolation:isolate}
-.pad-body,.pad-grip{position:absolute;z-index:-1;background:
-  radial-gradient(120% 90% at 30% 0%,rgba(214,160,255,.38),transparent 55%),
-  radial-gradient(90% 120% at 85% 110%,rgba(80,230,200,.16),transparent 60%),
-  linear-gradient(180deg,#4a2a73 0%,#2a1846 45%,#160c26 100%);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 -14px 24px rgba(0,0,0,.45)}
-.pad-body{left:22%;right:22%;top:16px;bottom:-30px;border-radius:30px 30px 0 0;z-index:-1;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22)}
-.pad-grip{z-index:-2}
-.pad-grip{top:4px;bottom:-60px;width:40%;border-radius:46% 46% 30% 30%/34% 34% 30% 30%}
-.pad-grip.l{left:-2px}.pad-grip.r{right:-2px}
-.pad-bump{position:absolute;z-index:-3;top:-1px;width:24%;height:16px;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,#5d3a8c,#2b1847);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
-.pad-bump.l{left:7%;transform:rotate(-4deg)}.pad-bump.r{right:7%;transform:rotate(4deg)}
-.tabbar.pad::before{content:"";position:absolute;inset:4px -2px auto;height:40px;z-index:-1;pointer-events:none;
-  background:radial-gradient(60% 100% at 50% 0%,rgba(145,70,255,.35),transparent 70%);filter:blur(10px)}
-.tabbar.pad button{gap:4px;font-size:9.5px;font-weight:700;letter-spacing:.02em;color:rgba(235,225,255,.62);padding:0 2px;min-width:54px;--c:#3ee08f}
-.tabbar.pad button[data-view="lobbies"]{--c:#ffa24a}
-.tabbar.pad button[data-view="hubs"]{--c:#55c8ff}
-.tabbar.pad button[data-view="me"]{--c:#ff62b0}
-.tabbar.pad button:not(.plus) svg{width:38px;height:38px;padding:9px;border-radius:50%;color:var(--c);opacity:.78;
-  background:radial-gradient(circle at 38% 30%,#4d3570,#1b1029 70%);
-  box-shadow:0 3px 0 #0b0614,0 4px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);
-  transition:transform .18s var(--ease),box-shadow .18s,opacity .18s}
-.tabbar.pad button.on{color:#fff}
-.tabbar.pad button.on:not(.plus) svg{opacity:1;transform:translateY(2px);
-  box-shadow:0 1px 0 #0b0614,0 0 16px color-mix(in srgb,var(--c) 70%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--c) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}
-.tabbar.pad button:not(.plus):active svg{transform:translateY(3px) scale(.95);box-shadow:0 0 0 #0b0614,inset 0 2px 4px rgba(0,0,0,.5)}
-.tabbar.pad .plus{width:60px;height:60px;min-width:0;padding:0;margin-top:-26px;border-radius:50%;border:3px solid transparent;color:#fff;
+/* ===== Menu du bas façon manette Klutchy (interactive) ===== */
+.tabbar.pad{--lift:0px;height:calc(62px + var(--bottom));border-top:0;background:transparent;padding:12px 3% var(--bottom);
+  display:grid;grid-template-columns:1fr 1fr 74px 1fr 1fr;align-items:center;justify-items:center;overflow:visible;isolation:isolate;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation}
+.tabbar.pad.open{--lift:-13px}
+.pad-shell{position:absolute;left:0;right:0;top:0;width:100%;height:calc(100% + 40px);z-index:-1;pointer-events:none;
+  filter:drop-shadow(0 -6px 18px rgba(145,70,255,.28));transform:translateY(var(--lift));transition:transform .42s cubic-bezier(.34,1.56,.64,1)}
+/* face buttons */
+.tabbar.pad .pb{position:relative;display:grid;place-items:center;width:52px;height:46px;padding:0;min-width:0;color:rgba(235,225,255,.7);--c:#3ee08f;
+  transform:translateY(var(--lift));transition:transform .42s cubic-bezier(.34,1.56,.64,1) calc(var(--i)*35ms)}
+.tabbar.pad .pb[data-view="lobbies"]{--c:#ffa24a}.tabbar.pad .pb[data-view="hubs"]{--c:#55c8ff}.tabbar.pad .pb[data-view="me"]{--c:#ff62b0}
+.tabbar.pad .pb svg{width:38px;height:38px;padding:9px;border-radius:50%;color:var(--c);opacity:.82;
+  background:radial-gradient(circle at 38% 30%,#4f3673,#1b1029 70%);
+  box-shadow:0 3px 0 #0b0614,0 4px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,opacity .2s}
+.tabbar.pad .pb b{position:absolute;top:100%;left:50%;transform:translate(-50%,-6px);font-size:10px;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+  color:#fff;opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.tabbar.pad .pb.on svg{opacity:1;transform:translateY(2px);
+  box-shadow:0 1px 0 #0b0614,0 0 14px color-mix(in srgb,var(--c) 70%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--c) 60%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}
+.tabbar.pad .pb:active svg{transform:translateY(3px) scale(.92);box-shadow:0 0 0 #0b0614,inset 0 2px 4px rgba(0,0,0,.5)}
+.tabbar.pad.open .pb svg{transform:scale(1.1);opacity:1}
+.tabbar.pad.open .pb.on svg{transform:scale(1.1)}
+.tabbar.pad.open .pb b{opacity:1;transform:translate(-50%,-2px)}
+/* home / publish button */
+.tabbar.pad .plus{width:52px;height:52px;min-width:0;padding:0;margin-top:-30px;border-radius:50%;border:3px solid transparent;color:#fff;display:grid;place-items:center;
   background:radial-gradient(circle at 40% 28%,#4a2c70,#150b22 72%) padding-box,conic-gradient(from 210deg,#b36bff,#ff4fa0,#ffb36b,#7cf0d4,#b36bff) border-box;
-  box-shadow:0 0 26px rgba(190,100,255,.6),0 6px 0 #0b0614,0 10px 18px rgba(0,0,0,.5);animation:padGlow 3.2s ease-in-out infinite}
-.tabbar.pad .plus svg{width:26px;height:26px;filter:drop-shadow(0 0 6px rgba(255,140,220,.8))}
-.tabbar.pad .plus:active{transform:translateY(4px);box-shadow:0 0 30px rgba(190,100,255,.8),0 2px 0 #0b0614}
-@keyframes padGlow{50%{box-shadow:0 0 38px rgba(255,90,180,.7),0 6px 0 #0b0614,0 10px 18px rgba(0,0,0,.5)}}
-.pad-leds{position:absolute;left:50%;bottom:calc(var(--bottom) + 7px);transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
-.pad-leds i{width:5px;height:5px;border-radius:50%;background:#2c3a35;box-shadow:inset 0 1px 1px rgba(0,0,0,.6);transition:background .25s,box-shadow .25s}
-.pad-leds i.on{background:#5dffb0;box-shadow:0 0 6px #5dffb0,0 0 12px rgba(93,255,176,.6)}
-.pad-sticker{position:absolute;left:12px;top:2px;z-index:2;pointer-events:none;font:italic 900 12px/1 system-ui,sans-serif;letter-spacing:-.02em;
-  color:#ffd23f;-webkit-text-stroke:1.2px #3a0d4f;paint-order:stroke fill;transform:rotate(-12deg);
-  text-shadow:2px 2px 0 #ff4fa0,0 0 10px rgba(255,210,63,.45)}
-.tabbar.pad .badge{top:-3px;right:4px}
-@media (prefers-reduced-motion:reduce){.tabbar.pad .plus{animation:none}}
+  box-shadow:0 0 22px rgba(190,100,255,.55),0 5px 0 #0b0614,0 9px 16px rgba(0,0,0,.5);
+  transform:translateY(var(--lift));transition:transform .42s cubic-bezier(.34,1.56,.64,1) 60ms;animation:padGlow 3.2s ease-in-out infinite}
+.tabbar.pad.open .plus{transform:translateY(calc(var(--lift) - 4px)) scale(1.08)}
+.tabbar.pad .plus svg{width:24px;height:24px;filter:drop-shadow(0 0 6px rgba(255,140,220,.8))}
+.tabbar.pad .plus:active{transform:translateY(calc(var(--lift) + 3px)) scale(.95)}
+@keyframes padGlow{50%{box-shadow:0 0 34px rgba(255,90,180,.7),0 5px 0 #0b0614,0 9px 16px rgba(0,0,0,.5)}}
+/* player LEDs under the home button */
+.pad-leds{position:absolute;left:50%;bottom:calc(var(--bottom) + 5px);transform:translate(-50%,var(--lift));display:flex;gap:5px;pointer-events:none;transition:transform .42s cubic-bezier(.34,1.56,.64,1)}
+.pad-leds i{width:4px;height:4px;border-radius:50%;background:#2c3a35;transition:background .25s,box-shadow .25s}
+.pad-leds i.on{background:#5dffb0;box-shadow:0 0 6px #5dffb0,0 0 10px rgba(93,255,176,.6)}
+/* comic sticker on the left grip */
+.pad-sticker{position:absolute;left:10px;top:-4px;z-index:2;pointer-events:none;font:italic 900 11px/1 system-ui,sans-serif;letter-spacing:-.02em;
+  color:#ffd23f;-webkit-text-stroke:1.1px #3a0d4f;paint-order:stroke fill;transform:translateY(var(--lift)) rotate(-12deg);
+  text-shadow:2px 2px 0 #ff4fa0;transition:transform .42s cubic-bezier(.34,1.56,.64,1)}
+.tabbar.pad .badge{top:0;right:2px}
+/* the drawer of shortcuts that slides out from behind the controller */
+.pad-tray{position:absolute;left:9%;right:9%;bottom:calc(100% - 26px);z-index:-2;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+  padding:10px 10px 30px;border-radius:22px 22px 0 0;
+  background:linear-gradient(180deg,rgba(40,22,66,.97),rgba(20,11,34,.98));border:1px solid rgba(200,150,255,.22);border-bottom:0;
+  box-shadow:0 -10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);
+  transform:translateY(42px) scale(.94);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.tabbar.pad.open .pad-tray{transform:translateY(-8px) scale(1);opacity:1;pointer-events:auto}
+.pad-tray button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border-radius:14px;color:rgba(235,225,255,.75);font-size:10px;font-weight:700;
+  transform:translateY(10px);opacity:0;transition:transform .4s cubic-bezier(.34,1.56,.64,1) calc(80ms + var(--i)*45ms),opacity .25s calc(80ms + var(--i)*45ms),background .15s}
+.tabbar.pad.open .pad-tray button{transform:none;opacity:1}
+.pad-tray button svg{width:22px;height:22px}
+.pad-tray button.on,.pad-tray button:active{background:rgba(145,70,255,.22);color:#fff}
+.pad-tray .badge{top:2px;right:14px}
+@media (prefers-reduced-motion:reduce){.tabbar.pad .plus{animation:none}.tabbar.pad *{transition-duration:.01s!important}}
 
 /* manette 3D Klutchy sur la page d'installation */
 .gate .gate-pad{display:block;width:min(100%,340px);aspect-ratio:4/3;object-fit:cover;margin:-6px auto 4px;border-radius:24px;-webkit-mask-image:radial-gradient(75% 70% at 50% 48%,#000 55%,transparent 100%);mask-image:radial-gradient(75% 70% at 50% 48%,#000 55%,transparent 100%);pointer-events:none}
