@@ -331,16 +331,17 @@ function clipHTML(c) {
   const g = gameById(c.game), u = userById(c.uid), mine = c.uid === S.session, liked = (c.likes || []).includes(S.session), hyped = (c.hypes || []).some(h => h.u === S.session), hc = (c.hypes || []).length, t = tierOf(c), nc = (c.cm || []).length;
   return `<section class="clip t-${t[0]}" data-id="${c.id}">
     <div class="player${c.demo ? " portrait" : ""}">
+      <canvas class="fill" width="48" height="27" aria-hidden="true"></canvas>
       ${c.demo ? `<video data-src="${c.src}" poster="${c.poster}" ${S.muted ? "muted" : ""} loop playsinline preload="none"></video>` : `<video src="${c.src}" ${c.poster ? `poster="${c.poster}"` : ""} ${S.muted ? "muted" : ""} loop playsinline preload="metadata"></video>`}
       <div class="shade"></div>
-      <div class="ctop"><span class="tier">◆ ${t[1]}</span><button class="gchip" data-game="${g.id}"><span class="mini">${art(g)}</span><span class="gn">${esc(g.name)}</span></button></div>
+      <div class="ctop"><span class="tier" title="La Hype fait monter le clip de rang">${TIERS.map((x, i) => `<i class="${i <= TIERS.indexOf(t) ? "on" : ""}"></i>`).join("")}<b>${t[1]}</b></span><button class="gchip" data-game="${g.id}"><span class="mini">${art(g)}</span><span class="gn">${esc(g.name)}</span></button></div>
       <button class="sound" data-sound aria-label="Son">${icon(S.muted ? "muted" : "sound")}</button>
       <span class="paused-ic">${icon("play")}</span>
       <div class="cbot">
         <div class="meta">
           <div class="who"><button class="u" data-user="${u.id}">${avatar(u, 26)}<span>@${esc(u.handle)}${vb(u)}</span></button>${mine || u === GONE ? "" : `<button class="follow-btn ${isFollowing(S.session, u.id) ? "on" : ""}" data-follow="${u.id}">${isFollowing(S.session, u.id) ? "Abonné" : "Suivre"}</button>`}</div>
           ${c.cap ? `<p class="cap">${esc(c.cap)}</p>` : ""}
-          <div class="stats">${fmt(c.views || 0)} vues · ${fmt(likeCount(c))} ♥ · ${fmt(hc)} hype · ${esc(catById(c.cat).name)}</div>
+          <div class="stats">${fmt(c.views || 0)} vues · ${fmt(likeCount(c))} ♥ · ${fmt(hc)} hype</div>
         </div>
         <div class="acts">
           <button data-like class="${liked ? "liked" : ""}" aria-label="J'aime"><span class="ic">${icon("heart")}</span></button>
@@ -413,7 +414,8 @@ function renderFeed() {
   feed.querySelectorAll(".clip").forEach(el => {
     io.observe(el);
     const v = el.querySelector("video"), pl = el.querySelector(".player");
-    v.addEventListener("loadedmetadata", () => { if (v.videoHeight > v.videoWidth) pl.classList.add("portrait"); });
+    v.addEventListener("loadedmetadata", () => { if (v.videoHeight > v.videoWidth) pl.classList.add("portrait"); else pl.classList.add("land"); });
+    v.addEventListener("loadeddata", () => paintFill(el)); v.addEventListener("seeked", () => paintFill(el));
   });
   const ec = $("#emptyCovers"); if (ec) { tilt(ec); ec.onclick = e => { if (e.target.closest("[data-add]")) return openAddGame(id => openUpload(id)); const c = e.target.closest(".cover"); if (c) openUpload(c.dataset.id); }; }
 }
@@ -426,7 +428,10 @@ function refreshClip(c) { // re-render one clip in place without losing scroll
   TIERS.forEach(x => el.classList.toggle("t-" + x[0], x === TIERS[now]));
   if (now > was && was >= 0) { const p = el.querySelector(".player"); p.classList.remove("rankup"); void p.offsetWidth; p.classList.add("rankup"); setTimeout(() => { if (tierOf(c) === TIERS[now]) toast(`Clip passé ${TIERS[now][1]}`); }, 900); }
 }
-(function loop() { if (active) { const v = active.querySelector("video"), b = active.querySelector(".bar i"), c = clipById(active.dataset.id);
+// landscape clips: a tiny blurred copy of the current frame fills the card around the video
+function paintFill(el) { const pl = el?.querySelector(".player"), cv = el?.querySelector("canvas.fill"), v = el?.querySelector("video"); if (!pl?.classList.contains("land") || !cv || !v || v.readyState < 2) return; try { cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height); } catch (e) {} }
+let fillAt = 0;
+(function loop() { if (active && performance.now() - fillAt > 900) { fillAt = performance.now(); paintFill(active); } if (active) { const v = active.querySelector("video"), b = active.querySelector(".bar i"), c = clipById(active.dataset.id);
   if (v && b && c) { const st = c.start || 0, en = c.end || v.duration; if (en) b.style.width = Math.max(0, Math.min(100, (v.currentTime - st) / (en - st) * 100)) + "%"; } } requestAnimationFrame(loop); })();
 
 /* ---- seek: drag the progress bar to go back or forward, like TikTok ---- */
