@@ -1,4 +1,4 @@
-/* Respawn — prototype. Everything is stored on this device:
+/* Klutchy — prototype. Everything is stored on this device:
    accounts, follows, notifications and messages in localStorage, video files in IndexedDB.
    A real launch needs a server for these; the data shapes below are the ones it would store. */
 "use strict";
@@ -271,13 +271,26 @@ function learn(c, amount) {
   save.taste(); renderTaste();
 }
 const hypeScore = c => (c.hypes || []).reduce((s, h) => s + Math.exp(-(Date.now() - h.at) / (48 * 36e5)), 0);
-const SESSION = Math.floor(Math.random() * 1e9);
+/* every launch (and every return after a while) gets a new mix, and clips you already watched sink for a couple of days */
+let SESSION = Math.floor(Math.random() * 1e9);
+const SEEN = store.get("seen", {});
+function markSeen(id) {
+  SEEN[id] = Date.now(); clearTimeout(markSeen.t);
+  markSeen.t = setTimeout(() => { const cut = Date.now() - 7 * DAY; for (const k in SEEN) if (SEEN[k] < cut) delete SEEN[k]; store.set("seen", SEEN); }, 1500);
+}
+function reshuffle() { SESSION = Math.floor(Math.random() * 1e9); if (S.view === "feed") renderFeed(); }
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (hiddenAt && Date.now() - hiddenAt > 10 * 60e3 && me()) reshuffle();
+});
 function forYou(list) {
   const t = myTaste(), now = Date.now();
   const tagScore = g => Math.max(-3, Math.min(8, (g.tags || []).slice(0, 4).reduce((s, tg) => s + (t.tags[tg] || 0), 0) * .25));
   const pop = g => g.rank != null ? Math.max(0, 1.8 - g.rank / 110) : 0;  // big games the community plays most get a small head start
   const score = c => { const g = gameById(c.game); return (t.games[c.game] || 0) * .6 + (t.cats[c.cat] || 0) * .45 + tagScore(g) + pop(g) + hypeScore(c) * 3 + Math.min(4, Math.log10(1 + likeCount(c)))
-    + (isFollowing(S.session, c.uid) ? 1.5 : 0) + 2.5 * Math.exp(-(now - c.created) / 1000 / 3600 / 48) + (hash(c.id + ":" + SESSION) % 1000) / 1000 * 2.2; };
+    + (isFollowing(S.session, c.uid) ? 1.5 : 0) + 2.5 * Math.exp(-(now - c.created) / 1000 / 3600 / 48) + (hash(c.id + ":" + SESSION) % 1000) / 1000 * 4.5
+    - (SEEN[c.id] ? 6 * Math.exp(-(now - SEEN[c.id]) / (2 * DAY)) : 0); };
   const pool = list.map(c => ({ c, s: score(c) })).sort((a, b) => b.s - a.s).map(x => x.c), out = [];
   while (pool.length) { const l = out[out.length - 1], l2 = out[out.length - 2]; let i = pool.findIndex(c => !l || (c.game !== l.game && (!l2 || c.game !== l2.game))); if (i < 0) i = 0; out.push(pool.splice(i, 1)[0]); }
   return out;
@@ -359,7 +372,7 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 const VIEWED = new Set();
 function countView(el) {
   const id = el.dataset.id; clearTimeout(countView.t);
-  countView.t = setTimeout(() => { const c = clipById(id); if (!c || active !== el || VIEWED.has(id) || c.uid === S.session || c.demo) return; VIEWED.add(id); c.views = (c.views || 0) + 1; cloud?.view(id); }, 2000);
+  countView.t = setTimeout(() => { const c = clipById(id); if (c && active === el) markSeen(id); if (!c || active !== el || VIEWED.has(id) || c.uid === S.session || c.demo) return; VIEWED.add(id); c.views = (c.views || 0) + 1; cloud?.view(id); }, 2000);
 }
 // clips hosted with the site load only near the screen: the one shown, plus the next one in advance
 function arm(v, ahead) { if (!v?.dataset.src || v.getAttribute("src")) return; v.preload = "auto"; v.src = v.dataset.src; if (ahead) v.load(); }
@@ -558,6 +571,7 @@ $("#shSend").onclick = () => {
 /* ================= navigation ================= */
 const FEEDS = ["feed", "following", "results", "single"];
 function setView(v, opts = {}) {
+  if (v === "feed" && S.view === "feed" && !opts.keep) { SESSION = Math.floor(Math.random() * 1e9); }  // tapping "Pour toi" again gives a fresh mix
   if (v === "me") { S.profileUid = S.session; S.profileTab = "clips"; v = "profile"; }
   if (!["results", "single"].includes(v) && FEEDS.concat("explore").includes(v)) S.prev = v;
   S.view = v;
@@ -1185,7 +1199,7 @@ const standalone = () => matchMedia("(display-mode: standalone)").matches || nav
 let installPrompt = null;
 function renderInstall() { const show = !standalone(); $("#acInstall").classList.toggle("hidden", !show); $("#sideInstall").classList.toggle("hidden", !installPrompt); }
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; renderInstall(); if (typeof GATED !== "undefined" && GATED) renderGate(); });
-addEventListener("appinstalled", () => { installPrompt = null; renderInstall(); toast("Respawn est installé"); });
+addEventListener("appinstalled", () => { installPrompt = null; renderInstall(); toast("Klutchy est installé"); });
 async function doInstall() {
   close("account");
   if (installPrompt) { installPrompt.prompt(); const r = await installPrompt.userChoice.catch(() => null); if (r?.outcome === "accepted") installPrompt = null; renderInstall(); }
@@ -1197,7 +1211,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.ser
 
 
 /* ================= install guide =================
-   On a phone, Respawn only opens once it's on the home screen (it then runs full screen, like an app).
+   On a phone, Klutchy only opens once it's on the home screen (it then runs full screen, like an app).
    Add ?web=1 to the address to skip the guide while testing. */
 const UA = navigator.userAgent;
 const isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(UA));
@@ -1215,8 +1229,8 @@ function renderGate() {
   let steps;
   if (inAppBrowser) steps = [step("Touche <b>⋯</b> ou <b>⋮</b> en haut de l'écran", icon("dots"), true), step(`Choisis « <b>Ouvrir dans ${isIOS ? "Safari" : "le navigateur"}</b> »`), step("Suis le guide qui s'affiche là-bas")];
   else if (isIOS) steps = [step(`Touche le bouton <b>Partager</b>${/CriOS|FxiOS|EdgiOS/.test(UA) ? " (en haut à droite)" : " en bas de l'écran"}`, icon("ios-share"), true),
-    step("Fais défiler et choisis « <b>Sur l'écran d'accueil</b> »", icon("addsq")), step("Ouvre <b>Respawn</b> depuis son icône", appIcon)];
-  else steps = [step("Touche le menu <b>⋮</b> en haut à droite", icon("kebab"), true), step("Choisis « <b>Installer l'application</b> » ou « <b>Ajouter à l'écran d'accueil</b> »", icon("addsq")), step("Ouvre <b>Respawn</b> depuis son icône", appIcon)];
+    step("Fais défiler et choisis « <b>Sur l'écran d'accueil</b> »", icon("addsq")), step("Ouvre <b>Klutchy</b> depuis son icône", appIcon)];
+  else steps = [step("Touche le menu <b>⋮</b> en haut à droite", icon("kebab"), true), step("Choisis « <b>Installer l'application</b> » ou « <b>Ajouter à l'écran d'accueil</b> »", icon("addsq")), step("Ouvre <b>Klutchy</b> depuis son icône", appIcon)];
   $("#gateSteps").innerHTML = steps.join("");
   const inv = (location.hash.match(/qg=([a-z0-9]+)/i) || [])[1] || (() => { try { return sessionStorage.getItem("rsp.invite"); } catch (e) {} })();
   if (inv && !$("#gateInvite")) {
@@ -1226,17 +1240,17 @@ function renderGate() {
   $$("#gateSteps .n").forEach((n, i) => n.textContent = i + 1);
   $("#gateArrow").classList.toggle("hidden", !(isIOS && /iPhone/.test(UA) && !/CriOS|FxiOS|EdgiOS/.test(UA) && !inAppBrowser));
   $("#gateInstall").classList.toggle("hidden", !installPrompt);
-  $("#gateNote").textContent = "Déjà installée ? Ouvre Respawn depuis ton écran d'accueil.";
+  $("#gateNote").textContent = "Déjà installée ? Ouvre Klutchy depuis ton écran d'accueil.";
 }
 $("#gateInstall").onclick = async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice.catch(() => null); installPrompt = null; renderGate(); };
 const GATED = needGate();
 if (GATED) { $("#gate").classList.remove("hidden"); renderGate(); }
-addEventListener("appinstalled", () => { if (GATED) $("#gateNote").textContent = "C'est installé ! Ouvre Respawn depuis ton écran d'accueil."; });
+addEventListener("appinstalled", () => { if (GATED) $("#gateNote").textContent = "C'est installé ! Ouvre Klutchy depuis ton écran d'accueil."; });
 
-/* computer: QR code to open Respawn on a phone */
+/* computer: QR code to open Klutchy on a phone */
 (function () {
   const url = location.origin + location.pathname, local = /localhost|127\.0\.0\.1/.test(location.hostname);
-  $("#deskUrl").textContent = local ? "Lien local : il ne marche que sur cet ordinateur. Mets Respawn en ligne pour scanner le code." : url.replace(/^https?:\/\//, "");
+  $("#deskUrl").textContent = local ? "Lien local : il ne marche que sur cet ordinateur. Mets Klutchy en ligne pour scanner le code." : url.replace(/^https?:\/\//, "");
   try { const q = qrcode(0, "M"); q.addData(url); q.make(); $("#qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { $("#qr").classList.add("hidden"); }
 })();
 

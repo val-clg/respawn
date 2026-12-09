@@ -1,4 +1,4 @@
-/* Respawn — QG (serveurs avec salons texte et vocaux), Lobbies (trouver des joueurs) et petites explications.
+/* Klutchy — QG (serveurs avec salons texte et vocaux), Lobbies (trouver des joueurs) et petites explications.
    Chargé après app.js : utilise ses outils ($, esc, avatar, S, cloud, setView…).
    Les QG et Lobbies passent par le serveur Supabase (tables créées par supabase/02-qg-lobbies.sql). */
 "use strict";
@@ -21,7 +21,7 @@ const subscribe = (name, table, filter, fn) => {
 function needServer(el, what) {
   el.innerHTML = SOC.missing
     ? `<div class="empty"><h2>Mise à jour du serveur nécessaire</h2><p>Les ${what} ont besoin d'une petite mise à jour de la base de données. Lance le fichier <b>supabase/02-qg-lobbies.sql</b> dans Supabase (SQL Editor), puis recharge l'app.</p></div>`
-    : `<div class="empty"><h2>Connexion requise</h2><p>Les ${what} fonctionnent quand Respawn est relié au serveur.</p></div>`;
+    : `<div class="empty"><h2>Connexion requise</h2><p>Les ${what} fonctionnent quand Klutchy est relié au serveur.</p></div>`;
 }
 const hubIcon = (h, s = 48) => `<span class="hub-ic" style="--s:${s}px;--c:${h.color || "#9146ff"}">${h.icon_url ? `<img src="${h.icon_url}" alt="">` : esc((h.name || "?").trim().slice(0, 2).toUpperCase())}</span>`;
 const HUB_COLORS = ["#9146ff", "#ff4d5e", "#ffb020", "#22c55e", "#0ea5e9", "#f472b6", "#14b8a6", "#64748b"];
@@ -165,7 +165,7 @@ function openHubMenu() {
   if (owner) { $("#hmName").value = h.name; $("#hmAbout").value = h.about; $("#hmPublic").checked = h.is_public; }
   open("hubmenu");
 }
-$("#hmCopy").onclick = () => { const h = SOC.hub; navigator.clipboard?.writeText(`Rejoins mon QG « ${h.name} » sur Respawn : ${location.origin}${location.pathname}#qg=${h.invite_code}\nCode : ${h.invite_code}`).catch(() => {}); toast("Invitation copiée"); };
+$("#hmCopy").onclick = () => { const h = SOC.hub; navigator.clipboard?.writeText(`Rejoins mon QG « ${h.name} » sur Klutchy : ${location.origin}${location.pathname}#qg=${h.invite_code}\nCode : ${h.invite_code}`).catch(() => {}); toast("Invitation copiée"); };
 $("#hmSave").onclick = async () => {
   try { await q(sb().from("hubs").update({ name: $("#hmName").value.trim(), about: $("#hmAbout").value.trim(), is_public: $("#hmPublic").checked }).eq("id", SOC.hub.id)); close("hubmenu"); toast("QG mis à jour"); renderHub(); }
   catch (e) { toast(errMsg(e)); }
@@ -456,7 +456,7 @@ const INTROS = {
   feed: ["home", "Pour toi", "Ton fil de clips, mélangé et personnalisé.", ["Fais défiler vers le haut pour passer au clip suivant.", "Double-tape pour aimer. ⚡ <b>Hype</b> pousse un clip en avant (3 par jour).", "Plus tu regardes, likes et gardes, plus le fil te ressemble."]],
   explore: ["compass", "Explorer", "Choisis précisément ce que tu veux voir.", ["Près de 1 000 jeux, avec filtres par genre.", "Sélectionne des jeux et des types de clips, puis « Voir les clips ».", "Ton jeu manque ? Tu peux l'ajouter."]],
   lobbies: ["users", "Lobbies", "Trouve des joueurs pour une partie, maintenant ou plus tard.", ["Crée un lobby : jeu, mode (1v1, squad…), plateforme et nombre de places.", "Les autres le rejoignent jusqu'à ce qu'il soit complet.", "Dans le lobby, vous voyez vos identifiants de jeu et vous discutez pour vous inviter."]],
-  hubs: ["msg", "QG", "Tes serveurs, comme sur Discord.", ["Un QG regroupe des salons textuels (#général, #clips…) et des salons vocaux.", "Crée le tien, public ou privé avec un code d'invitation.", "Le QG officiel Respawn est ouvert à tous."]],
+  hubs: ["msg", "QG", "Tes serveurs, comme sur Discord.", ["Un QG regroupe des salons textuels (#général, #clips…) et des salons vocaux.", "Crée le tien, public ou privé avec un code d'invitation.", "Le QG officiel Klutchy est ouvert à tous."]],
   voice: ["sound", "Salon vocal", "Tu parles en direct avec les autres membres.", ["Coupe ton micro ou le son avec les boutons du bas.", "Tu peux continuer à naviguer : la barre violette te garde connecté.", "Jusqu'à 8 personnes par salon vocal."]],
   messages: ["msg", "Messages", "Tes discussions privées et tes groupes.", ["Écris à un joueur depuis son profil ou avec le crayon.", "Crée un groupe et renomme-le quand tu veux.", "Partage un clip dans une discussion depuis le bouton Partager."]],
 };
@@ -503,13 +503,13 @@ document.addEventListener("click", e => {
   if ((t = e.target.closest("#p-lobby [data-copy]"))) { navigator.clipboard?.writeText(t.dataset.copy).catch(() => {}); return toast("Identifiant copié"); }
   if ((t = e.target.closest("[data-soc]"))) {
     const a = t.dataset.soc;
-    if (!cloud && a !== "newlobby") return toast("Disponible quand Respawn est relié au serveur");
+    if (!cloud && a !== "newlobby") return toast("Disponible quand Klutchy est relié au serveur");
     if (a === "newhub") openNewHub();
     if (a === "joincode") { $("#jcCode").value = ""; open("joincode"); }
     if (a === "joinhub") joinHub();
     if (a === "hubmenu") openHubMenu();
     if (a === "newchan") { const v = t.dataset.kind === "voice"; $("#ncnName").value = ""; $("#ncnVoice").checked = v; $("#newchan h2").textContent = v ? "Nouveau salon vocal" : "Nouveau salon textuel"; $("#ncnName").placeholder = v ? "Général" : "stratégies"; open("newchan"); setTimeout(() => $("#ncnName").focus(), 300); }
-    if (a === "newlobby") { if (!cloud) return toast("Disponible quand Respawn est relié au serveur"); openNewLobby(); }
+    if (a === "newlobby") { if (!cloud) return toast("Disponible quand Klutchy est relié au serveur"); openNewLobby(); }
   }
 });
 $("#lobbySearch").addEventListener("input", () => { clearTimeout(renderLobbies.t); renderLobbies.t = setTimeout(renderLobbies, 250); });

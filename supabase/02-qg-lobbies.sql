@@ -111,7 +111,7 @@ drop policy if exists "effacer" on hub_messages; create policy "effacer" on hub_
 
 -- le QG officiel, ouvert à tous
 insert into hubs (id, name, about, color, is_public, official, invite_code)
-values ('00000000-0000-4000-8000-000000000001', 'Respawn', 'Le QG officiel : présente-toi, partage tes clips, trouve des joueurs.', '#9146ff', true, true, 'respawn')
+values ('00000000-0000-4000-8000-000000000001', 'Klutchy', 'Le QG officiel : présente-toi, partage tes clips, trouve des joueurs.', '#9146ff', true, true, 'klutchy')
 on conflict (id) do nothing;
 -- (le déclencheur ajoute général, clips et Vocal ; on complète)
 insert into hub_channels (hub_id, name, kind, position)
