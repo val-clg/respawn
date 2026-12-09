@@ -1234,7 +1234,7 @@ function needGate() {
 }
 function renderGate() {
   const step = (txt, ic, pulse) => `<li><span class="n"></span><span>${txt}</span>${ic ? `<span class="ic ${pulse ? "pulse" : ""}">${ic}</span>` : ""}</li>`;
-  const appIcon = `<img src="assets/icons/respawn-192.png" alt="" style="width:30px;height:30px;border-radius:8px">`;
+  const appIcon = `<img src="assets/icons/klutchy-192.png" alt="" style="width:30px;height:30px;border-radius:8px">`;
   let steps;
   if (inAppBrowser) steps = [step("Touche <b>⋯</b> ou <b>⋮</b> en haut de l'écran", icon("dots"), true), step(`Choisis « <b>Ouvrir dans ${isIOS ? "Safari" : "le navigateur"}</b> »`), step("Suis le guide qui s'affiche là-bas")];
   else if (isIOS) steps = [step(`Touche le bouton <b>Partager</b>${/CriOS|FxiOS|EdgiOS/.test(UA) ? " (en haut à droite)" : " en bas de l'écran"}`, icon("ios-share"), true),

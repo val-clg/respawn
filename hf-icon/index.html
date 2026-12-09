@@ -3,49 +3,122 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=2048, height=1024" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: 2048px; height: 1024px; overflow: hidden; background: #000; }
-      #root { position: relative; width: 2048px; height: 1024px; display: flex; }
-      .tile { position: relative; width: 1024px; height: 1024px; overflow: hidden; }
-      .tile svg { position: absolute; inset: 0; width: 1024px; height: 1024px; }
+      #root { position: relative; width: 2048px; height: 1024px; background: #000; }
+      #stage { position: absolute; left: 0; top: 0; width: 2048px; height: 1024px; display: block; }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="2048" data-height="1024" data-no-timeline>
-      <svg width="0" height="0" style="position:absolute">
-        <defs>
-          <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#211a30"/><stop offset="1" stop-color="#0a090d"/></linearGradient>
-          <radialGradient id="glow" cx=".5" cy=".52" r=".5"><stop offset="0" stop-color="#9146ff" stop-opacity=".5"/><stop offset=".7" stop-color="#9146ff" stop-opacity=".08"/><stop offset="1" stop-color="#9146ff" stop-opacity="0"/></radialGradient>
-          <linearGradient id="mark" x1=".15" y1=".1" x2=".85" y2=".95"><stop offset="0" stop-color="#e2ccff"/><stop offset=".45" stop-color="#9b5cff"/><stop offset="1" stop-color="#ff4d9d"/></linearGradient>
-          <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
-          <filter id="halo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="28"/></filter>
-          <!-- le signe : une boucle ouverte en haut (respawn) qui finit en flèche, autour d'un bouton lecture (le clip) -->
-          <g id="sign">
-            <path d="M592.5 270.3 A260 260 0 1 1 431.5 270.3" fill="none" stroke-width="88" stroke-linecap="round"/>
-            <path d="M507.7 239.4 L393.3 193.2 L443.8 345.0 Z" stroke-width="30" stroke-linejoin="round"/>
-            <path d="M462 424 L462 600 L608 512 Z" stroke-width="44" stroke-linejoin="round"/>
-          </g>
-        </defs>
-      </svg>
-
-      <!-- icône normale -->
-      <div class="tile"><svg viewBox="0 0 1024 1024">
-        <rect width="1024" height="1024" fill="url(#bg)"/>
-        <rect width="1024" height="1024" fill="url(#glow)"/>
-        <use href="#sign" fill="#9146ff" stroke="#9146ff" filter="url(#halo)" opacity=".75"/>
-        <use href="#sign" fill="url(#mark)" stroke="url(#mark)"/>
-      </svg></div>
-
-      <!-- version « masquable » Android : le signe réduit pour rester dans la zone sûre -->
-      <div class="tile"><svg viewBox="0 0 1024 1024">
-        <rect width="1024" height="1024" fill="url(#bg)"/>
-        <rect width="1024" height="1024" fill="url(#glow)"/>
-        <g transform="translate(512 512) scale(.78) translate(-512 -512)">
-          <use href="#sign" fill="#9146ff" stroke="#9146ff" filter="url(#halo)" opacity=".75"/>
-          <use href="#sign" fill="url(#mark)" stroke="url(#mark)"/>
-        </g>
-      </svg></div>
+    <!-- gauche : icône (1024) ; droite : version « maskable » avec marge de sécurité -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="2048" data-height="1024">
+      <canvas id="stage" class="clip" data-start="0" data-duration="1" data-track-index="0" width="2048" height="1024"></canvas>
     </div>
+    <script>
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady.three = new Promise((r) => (window.__threeReady = r));
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+    <script type="module">
+      import * as THREE from "three";
+      import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
+
+      const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("stage"), antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1);
+      renderer.setSize(2048, 1024, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.setScissorTest(true);
+
+      // ---------- coloured studio: the glass only shows what it reflects ----------
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color("#020104");
+      const panel = (c, i, w, h, pos, look) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide }));
+        m.position.set(...pos); m.lookAt(...(look || [0, 0, 0])); envScene.add(m);
+      };
+      panel("#ff7a2e", 3.2, 3, 9, [-6, 1, 2]);      // orange, left
+      panel("#2f6bff", 3.4, 3, 9, [6, -1, 2]);      // blue, right
+      panel("#ff2fd0", 2.6, 9, 2.2, [0, 6, -1]);    // magenta, top
+      panel("#2ff5e0", 2.4, 9, 2, [0, -6, 1]);      // cyan, bottom
+      panel("#ffffff", 5.0, 2.2, 1.2, [-3, 4, 5]);  // white softbox, front top-left
+      panel("#9146ff", 2.2, 6, 6, [0, 0, -7]);      // brand purple behind
+      panel("#ff9a3c", 2.4, 2.5, 5, [-4.5, -1.5, 5.5]); // warm front-left
+      panel("#3d8bff", 2.6, 2.5, 5, [4.5, 1.5, 5.5]);   // cool front-right
+      panel("#b84dff", 1.6, 4, 1.5, [0, -3.5, 6]);      // purple front-bottom
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const env = pmrem.fromScene(envScene, 0.06).texture;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#000000");
+      scene.environment = env;
+
+      // ---------- the K: three capsules smoothly fused into one blown-glass body ----------
+      const R = 0.235, SK = 0.045, slant = (x, y) => [x + 0.2 * y, y];
+      const segs = [[[-0.46, -0.86], [-0.46, 0.86]], [[-0.4, -0.04], [0.52, 0.86]], [[-0.08, 0.27], [0.56, -0.86]]]
+        .map(([p0, p1]) => [slant(...p0), slant(...p1)]);
+      const segDist = (x, y, z, [[ax, ay], [bx, by]]) => {
+        const px = x - ax, py = y - ay, dx = bx - ax, dy = by - ay;
+        const h = Math.max(0, Math.min(1, (px * dx + py * dy) / (dx * dx + dy * dy)));
+        return Math.hypot(px - dx * h, py - dy * h, z) - R;
+      };
+      const smin = (a, b) => -SK * Math.log(Math.exp(-a / SK) + Math.exp(-b / SK));
+      const RES = 140, SPAN = 1.32;
+      const buildK = (mat) => {
+        const mc = new MarchingCubes(RES, mat, false, false, 900000);
+        mc.isolation = 1;
+        const h = RES / 2;
+        for (let k = 0; k < RES; k++) for (let j = 0; j < RES; j++) for (let i = 0; i < RES; i++) {
+          const x = ((i - h) / h) * SPAN, y = ((j - h) / h) * SPAN, z = ((k - h) / h) * SPAN;
+          let d = segDist(x, y, z, segs[0]); d = smin(d, segDist(x, y, z, segs[1])); d = smin(d, segDist(x, y, z, segs[2]));
+          mc.field[i + j * RES + k * RES * RES] = 1 - d / 0.25;
+        }
+        mc.update();
+        mc.scale.setScalar(SPAN);
+        return mc;
+      };
+      const glass = new THREE.MeshPhysicalMaterial({
+        color: "#ffffff", metalness: 0, roughness: 0.06,
+        transmission: 1, thickness: 0.5, ior: 1.5, dispersion: 8,
+        attenuationColor: new THREE.Color("#3a1a6e"), attenuationDistance: 0.6,
+        iridescence: 1, iridescenceIOR: 1.8, iridescenceThicknessRange: [180, 820],
+        clearcoat: 1, clearcoatRoughness: 0.04, specularIntensity: 1, envMapIntensity: 1.6,
+      });
+      const k = new THREE.Group();
+      k.add(buildK(glass));
+      k.position.x = -0.02;
+      k.rotation.set(-0.1, 0.32, 0.0);
+      scene.add(k);
+
+      // a soft purple glow behind so the mark sits on a stage, not in a void
+      const glowTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, "rgba(120,50,230,0.55)"); g.addColorStop(0.55, "rgba(90,30,180,0.14)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+      const glow = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, toneMapped: false }));
+      glow.position.z = -2; scene.add(glow);
+
+      const cam = (dist) => { const c = new THREE.PerspectiveCamera(30, 1, 0.1, 50); c.position.set(0, 0, dist); c.lookAt(0, 0, 0); return c; };
+      const camIcon = cam(6.1), camMask = cam(8.4);
+
+      function render() {
+        renderer.setViewport(0, 0, 1024, 1024); renderer.setScissor(0, 0, 1024, 1024); renderer.render(scene, camIcon);
+        renderer.setViewport(1024, 0, 1024, 1024); renderer.setScissor(1024, 0, 1024, 1024); renderer.render(scene, camMask);
+      }
+      window.addEventListener("hf-seek", () => render());
+      await renderer.compileAsync(scene, camIcon);
+      render();
+      window.__threeReady();
+    </script>
   </body>
 </html>
