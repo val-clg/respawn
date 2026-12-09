@@ -18,7 +18,7 @@ export async function compress(file, onProgress = () => {}) {
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   const secs = await input.computeDuration();
   if (secs > MAX_SECONDS) throw new Error("too_long");
-  const videoBps = Math.max(700_000, Math.min(2_500_000, Math.floor((LIMIT * 8) / Math.max(secs, 1) - AUDIO_BPS)));
+  const videoBps = Math.max(700_000, Math.min(2_000_000, Math.floor((LIMIT * 8) / Math.max(secs, 1) - AUDIO_BPS)));
   const target = new BufferTarget();
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target });
   const conversion = await Conversion.init({
@@ -26,7 +26,7 @@ export async function compress(file, onProgress = () => {}) {
     video: track => {
       const w = track.displayWidth, h = track.displayHeight, side = Math.min(w, h);
       const size = side > 720 ? (w >= h ? { height: 720 } : { width: 720 }) : {};
-      return { ...size, codec: "avc", bitrate: videoBps, forceTranscode: true };
+      return { ...size, codec: "avc", bitrate: videoBps, frameRate: 30, forceTranscode: true };  // 30 i/s : deux fois moins d'images à encoder pour les vidéos en 60
     },
     audio: { codec: "aac", bitrate: AUDIO_BPS, numberOfChannels: 2, sampleRate: 48000 },
   });

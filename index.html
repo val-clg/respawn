@@ -90,6 +90,7 @@
       <button class="top-search" data-view="search" aria-label="Rechercher"><svg><use href="#i-search"/></svg></button>
     </div>
     <button class="new-pill" id="newPill"></button>
+<button class="up-pill" id="upPill" aria-live="polite"></button>
     <div class="filterbar hidden" id="filterbar"><span id="filterText"></span><button id="filterEdit">Modifier</button><button id="filterClear" aria-label="Fermer">✕</button></div>
     <div class="feed" id="feed"></div>
 
@@ -225,6 +226,17 @@
     <button type="button" class="link" id="clipGuideBtn" style="margin-top:8px">Tes clips sont sur ta console ou ton PC ?</button>
     <label class="drop" id="drop"><strong>Glisse ta vidéo ici</strong>ou clique pour choisir un fichier<input type="file" accept="video/*" id="file" hidden></label>
     <div class="preview" id="preview"><video id="pv" muted loop playsinline autoplay></video></div>
+    <div class="coverpick" id="coverPick" style="display:none">
+      <h4>Couverture</h4>
+      <div class="cp-row">
+        <div class="cp-prev"><img id="cpImg" alt=""></div>
+        <div class="cp-ctrl">
+          <input type="range" id="cpRange" min="0" max="1000" value="3" aria-label="Choisir une image de la vidéo">
+          <small>Glisse pour choisir une image de ta vidéo</small>
+          <label class="btn sec sm" id="cpOwn">Importer une image<input type="file" accept="image/*" id="cpFile" hidden></label>
+        </div>
+      </div>
+    </div>
     <div class="field"><label for="uTitle">Légende</label><input id="uTitle" maxlength="140" placeholder="Ace en 1v5, aucune chance"></div>
     <h4>Jeu</h4>
     <label class="search small"><svg><use href="#i-search"/></svg><input id="uSearch" placeholder="Chercher un jeu" autocomplete="off"></label>
@@ -411,7 +423,7 @@
 </div>
 
 <div class="comments" id="comments">
-  <header><span id="cTitle">Commentaires</span><button data-close="comments" aria-label="Fermer"><svg width="20" height="20"><use href="#i-x"/></svg></button></header>
+  <header><span class="grab"></span><span id="cTitle">Commentaires</span><button data-close="comments" aria-label="Fermer"><svg width="20" height="20"><use href="#i-x"/></svg></button></header>
   <div class="cmlist" id="cmlist"></div>
   <form class="cform" id="cform"><input id="cinput" placeholder="Ajoute un commentaire" autocomplete="off" maxlength="300"><button class="btn primary" type="submit">Envoyer</button></form>
 </div>

@@ -63,7 +63,7 @@ const db = (() => {
   return { all: () => run("readonly", s => s.getAll()).catch(() => []), put: c => run("readwrite", s => s.put(c)).catch(() => {}), del: id => run("readwrite", s => s.delete(id)).catch(() => {}) };
 })();
 const persistClip = c => { if (c.demo) return DEMO.save(c); if (cloud) return; const { src, ...rec } = c; db.put(rec); };
-const thumbMedia = c => c.demo ? `<img src="${c.poster}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">` : `<video src="${c.src}#t=0.5" muted preload="metadata"></video>`;
+const thumbMedia = c => c.poster ? `<img src="${c.poster}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">` : c.demo ? `<img src="${c.poster}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">` : `<video src="${c.src}#t=0.5" muted preload="metadata"></video>`;
 const likeCount = c => (c.likesBase || 0) + (c.likes || []).length;
 
 /* ================= catalogue ================= */
@@ -118,6 +118,7 @@ const isFollowing = (a, b) => allFollows().some(f => f.from === a && f.to === b)
 const followers = uid => allFollows().filter(f => f.to === uid).length;
 const followingCount = uid => allFollows().filter(f => f.from === uid).length;
 const isDemo = id => !!userById(id).demo;
+const vb = u => u?.verified ? `<svg class="vbadge" viewBox="0 0 24 24" aria-label="Compte certifié"><path d="M12 1.8l2.5 1.9 3.1-.2 1 3 2.6 1.8-1 3 1 3-2.6 1.8-1 3-3.1-.2-2.5 1.9-2.5-1.9-3.1.2-1-3-2.6-1.8 1-3-1-3 2.6-1.8 1-3 3.1.2z"/><path d="M8 12.4l2.7 2.7L16.3 9.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>` : "";
 const mySaved = () => new Set(S.saved[S.session] || []);
 const myTaste = () => { const t = (S.taste[S.session] ||= { games: {}, cats: {} }); t.tags ||= {}; return t; };
 
@@ -290,7 +291,7 @@ function renderTaste() {
 $("#tasteReset").onclick = () => { S.taste[S.session] = { games: {}, cats: {} }; save.taste(); renderTaste(); toast("Ton feed repart de zéro"); };
 function renderSuggest() {
   const others = S.users.filter(u => u.id !== S.session && !isFollowing(S.session, u.id)).sort((a, b) => followers(b.id) - followers(a.id)).slice(0, 5);
-  $("#suggest").innerHTML = others.length ? others.map(u => `<div class="urow" data-user="${u.id}" style="cursor:pointer">${avatar(u, 36)}<span class="t">${esc(u.name)}<small>@${esc(u.handle)}</small></span><button class="btn sec sm" data-follow="${u.id}">Suivre</button></div>`).join("")
+  $("#suggest").innerHTML = others.length ? others.map(u => `<div class="urow" data-user="${u.id}" style="cursor:pointer">${avatar(u, 36)}<span class="t">${esc(u.name)}${vb(u)}<small>@${esc(u.handle)}</small></span><button class="btn sec sm" data-follow="${u.id}">Suivre</button></div>`).join("")
     : `<p class="note">Personne d'autre pour l'instant. Les joueurs qui s'inscrivent apparaîtront ici.</p>`;
 }
 function renderMe() {
@@ -310,12 +311,12 @@ function clipHTML(c) {
   const g = gameById(c.game), u = userById(c.uid), mine = c.uid === S.session, liked = (c.likes || []).includes(S.session), hyped = (c.hypes || []).some(h => h.u === S.session), hc = (c.hypes || []).length;
   return `<section class="clip" data-id="${c.id}">
     <div class="player${c.demo ? " portrait" : ""}">
-      ${c.demo ? `<video data-src="${c.src}" poster="${c.poster}" ${S.muted ? "muted" : ""} loop playsinline preload="none"></video>` : `<video src="${c.src}" ${S.muted ? "muted" : ""} loop playsinline preload="metadata"></video>`}
+      ${c.demo ? `<video data-src="${c.src}" poster="${c.poster}" ${S.muted ? "muted" : ""} loop playsinline preload="none"></video>` : `<video src="${c.src}" ${c.poster ? `poster="${c.poster}"` : ""} ${S.muted ? "muted" : ""} loop playsinline preload="metadata"></video>`}
       <div class="shade"></div>
       <button class="sound" data-sound aria-label="Son">${icon(S.muted ? "muted" : "sound")}</button>
       <span class="paused-ic">${icon("play")}</span>
       <div class="meta">
-        <div class="who"><button class="u" data-user="${u.id}">${avatar(u, 34)}<span>@${esc(u.handle)}</span></button>${mine || u === GONE ? "" : `<button class="follow-btn ${isFollowing(S.session, u.id) ? "on" : ""}" data-follow="${u.id}">${isFollowing(S.session, u.id) ? "Abonné" : "Suivre"}</button>`}</div>
+        <div class="who"><button class="u" data-user="${u.id}">${avatar(u, 34)}<span>@${esc(u.handle)}${vb(u)}</span></button>${mine || u === GONE ? "" : `<button class="follow-btn ${isFollowing(S.session, u.id) ? "on" : ""}" data-follow="${u.id}">${isFollowing(S.session, u.id) ? "Abonné" : "Suivre"}</button>`}</div>
         ${c.cap ? `<p class="cap">${esc(c.cap)}</p>` : ""}
         <div class="tags">${hc ? `<span class="tag hyped">${icon("bolt")}Hypé ×${hc}</span>` : ""}<span class="tag cat">${esc(catById(c.cat).name)}</span><button class="tag game" data-game="${g.id}"><span class="mini">${art(g)}</span>${esc(g.name)}</button><span class="tag">${ago(c.created)}</span></div>
       </div>
@@ -327,7 +328,7 @@ function clipHTML(c) {
         <button data-share aria-label="Partager"><span class="ic">${icon("share")}</span>Partager</button>
         ${mine ? `<button data-del aria-label="Supprimer"><span class="ic">${icon("trash")}</span>Suppr.</button>` : ""}
       </div>
-      <div class="bar"><i></i></div>
+      <div class="bar" data-seek><i></i><span class="seek-t"></span></div>
     </div>
   </section>`;
 }
@@ -348,12 +349,18 @@ function leaveClip(el) {
 }
 const io = new IntersectionObserver(es => es.forEach(e => {
   const v = e.target.querySelector("video"); if (!v) return;
-  if (e.isIntersecting && e.intersectionRatio > .6) { arm(v); arm(e.target.nextElementSibling?.querySelector("video"), true); if (active && active !== e.target) leaveClip(active); active = e.target; seenAt = performance.now(); v.muted = S.muted; Player.attach(v, clipById(e.target.dataset.id)); e.target.classList.add("on");
+  if (e.isIntersecting && e.intersectionRatio > .6) { arm(v); arm(e.target.nextElementSibling?.querySelector("video"), true); countView(e.target); if (active && active !== e.target) leaveClip(active); active = e.target; seenAt = performance.now(); v.muted = S.muted; Player.attach(v, clipById(e.target.dataset.id)); e.target.classList.add("on");
     const ok = () => e.target.querySelector(".player").classList.remove("is-paused");
     v.play().then(ok).catch(() => { if (!v.muted) { v.muted = true; S.muted = true; $$("[data-sound]").forEach(x => x.innerHTML = icon("muted")); v.play().then(ok).catch(() => {}); } }); }
   else { v.pause(); e.target.classList.remove("on"); Player.detach(v); if (active === e.target) { leaveClip(active); active = null; } }
 }), { threshold: [.6] });
 
+// a view counts once per clip and per session, after 2 seconds on screen (not your own clips)
+const VIEWED = new Set();
+function countView(el) {
+  const id = el.dataset.id; clearTimeout(countView.t);
+  countView.t = setTimeout(() => { const c = clipById(id); if (!c || active !== el || VIEWED.has(id) || c.uid === S.session || c.demo) return; VIEWED.add(id); c.views = (c.views || 0) + 1; cloud?.view(id); }, 2000);
+}
 // clips hosted with the site load only near the screen: the one shown, plus the next one in advance
 function arm(v, ahead) { if (!v?.dataset.src || v.getAttribute("src")) return; v.preload = "auto"; v.src = v.dataset.src; if (ahead) v.load(); }
 /* sound: browsers start videos muted; the first touch turns sound on (unless the user switched it off before) */
@@ -388,6 +395,47 @@ function refreshClip(c) { // re-render one clip in place without losing scroll
 }
 (function loop() { if (active) { const v = active.querySelector("video"), b = active.querySelector(".bar i"), c = clipById(active.dataset.id);
   if (v && b && c) { const st = c.start || 0, en = c.end || v.duration; if (en) b.style.width = Math.max(0, Math.min(100, (v.currentTime - st) / (en - st) * 100)) + "%"; } } requestAnimationFrame(loop); })();
+
+/* ---- seek: drag the progress bar to go back or forward, like TikTok ---- */
+(function () {
+  let drag = null;
+  const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const seek = (e) => { const r = drag.bar.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), d = drag.v.duration || 0;
+    if (!d) return; drag.v.currentTime = x * d; drag.bar.querySelector("i").style.width = x * 100 + "%"; drag.bar.querySelector(".seek-t").textContent = `${fmtT(x * d)} / ${fmtT(d)}`; };
+  $("#feed").addEventListener("pointerdown", e => {
+    const bar = e.target.closest("[data-seek]"); if (!bar) return; const v = bar.closest(".clip").querySelector("video"); if (!v) return;
+    e.preventDefault(); e.stopPropagation(); bar.setPointerCapture?.(e.pointerId);
+    drag = { bar, v, was: !v.paused }; v.pause(); bar.classList.add("drag"); seek(e);
+  });
+  $("#feed").addEventListener("pointermove", e => { if (drag) { e.preventDefault(); seek(e); } });
+  const end = () => { if (!drag) return; drag.bar.classList.remove("drag"); if (drag.was) drag.v.play().catch(() => {}); drag = null; };
+  $("#feed").addEventListener("pointerup", end); $("#feed").addEventListener("pointercancel", end);
+})();
+
+/* ---- pull a sheet down from its handle (or from the top when it is scrolled to the top) to close it ---- */
+function swipeClose(panel, onClose, scroller = panel) {
+  let y0 = null, dy = 0, t0 = 0, live = false;
+  panel.addEventListener("touchstart", e => {
+    const r = panel.getBoundingClientRect(), y = e.touches[0].clientY, fromTop = y - r.top < 60;
+    const sc = e.target.closest(".cmlist") || scroller;
+    if (!fromTop && (sc.scrollTop > 2 || e.target.closest("input,textarea,select,.covers,.chips,.coverpick,video"))) return;
+    y0 = y; dy = 0; t0 = Date.now(); live = false;
+  }, { passive: true });
+  panel.addEventListener("touchmove", e => {
+    if (y0 == null) return; dy = e.touches[0].clientY - y0;
+    if (!live && dy < 6) { if (dy < -6) y0 = null; return; }
+    live = true; panel.style.transition = "none"; panel.style.transform = `translateY(${Math.max(0, dy)}px)`; if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  const end = () => {
+    if (y0 == null) return; y0 = null; if (!live) return; live = false; panel.style.transition = "";
+    if (dy > Math.min(160, panel.offsetHeight * .25) || (dy > 50 && dy / (Date.now() - t0) > .6)) {
+      panel.style.transform = "translateY(110%)"; setTimeout(() => { onClose(); panel.style.transform = ""; }, 230);
+    } else panel.style.transform = "";
+  };
+  panel.addEventListener("touchend", end); panel.addEventListener("touchcancel", end);
+}
+$$(".scrim > .sheet").forEach(s => swipeClose(s, () => close(s.parentElement.id)));
+swipeClose($("#comments"), () => close("comments"), $("#cmlist"));
 
 /* ---- reactions ---- */
 function toggleLike(c, x, y) {
@@ -445,11 +493,11 @@ $("#feed").addEventListener("click", e => {
   if (e.target.closest("[data-share]")) return openShare(c);
   if (e.target.closest("[data-game]")) { const id = e.target.closest("[data-game]").dataset.game; S.filter = { games: [id], cats: [] }; S.ex = { games: [id], cats: [] }; return setView("results"); }
   if (e.target.closest("[data-del]")) { if (!confirm("Supprimer ce clip ? Il sera effacé pour tout le monde.")) return; deleteClip(c); renderFeed(); return toast("Clip supprimé"); }
-  if (e.target.closest(".rail,.meta")) return;
+  if (e.target.closest(".rail,.meta,[data-seek]")) return;
   if (v.paused) { v.play().catch(() => {}); pl.classList.remove("is-paused"); } else { v.pause(); pl.classList.add("is-paused"); }
 });
 $("#feed").addEventListener("dblclick", e => {
-  const sec = e.target.closest(".clip"); if (!sec || e.target.closest(".rail,.sound,.meta")) return; const c = clipById(sec.dataset.id);
+  const sec = e.target.closest(".clip"); if (!sec || e.target.closest(".rail,.sound,.meta,[data-seek]")) return; const c = clipById(sec.dataset.id);
   sec.querySelector("video").play().catch(() => {}); sec.querySelector(".player").classList.remove("is-paused");
   if (!(c.likes || []).includes(S.session)) toggleLike(c, e.clientX, e.clientY); else window.fx3d?.burst(e.clientX, e.clientY, "like");
 });
@@ -466,7 +514,7 @@ function openComments(c) {
   cmClip = c; c.cm ||= [];
   $("#cTitle").textContent = c.cm.length ? `${c.cm.length} commentaire${c.cm.length > 1 ? "s" : ""}` : "Commentaires";
   $("#cmlist").innerHTML = c.cm.length ? c.cm.map(m => { const u = userById(m.u), on = (m.likes || []).includes(S.session);
-    return `<div class="cm">${avatar(u, 32).replace('class="av"', `class="av" data-user="${u.id}"`)}<div class="body"><b data-user="${u.id}">${esc(u.name)}${m.u === c.uid ? "<em>Auteur</em>" : ""}</b><p>${esc(m.t)}</p><time>${ago(m.at)}</time></div><button class="cl ${on ? "on" : ""}" data-cmlike="${m.id}" aria-label="J'aime">${icon("heart")}${(m.likes || []).length || ""}</button></div>`; }).join("")
+    return `<div class="cm">${avatar(u, 32).replace('class="av"', `class="av" data-user="${u.id}"`)}<div class="body"><b data-user="${u.id}">${esc(u.name)}${vb(u)}${m.u === c.uid ? "<em>Auteur</em>" : ""}</b><p>${esc(m.t)}</p><time>${ago(m.at)}</time></div><button class="cl ${on ? "on" : ""}" data-cmlike="${m.id}" aria-label="J'aime">${icon("heart")}${(m.likes || []).length || ""}</button></div>`; }).join("")
     : `<p class="none">Aucun commentaire. Lance la discussion.</p>`;
   open("comments"); setTimeout(() => $("#cinput").focus(), 250);
 }
@@ -673,10 +721,10 @@ function renderProfile() {
   let list = clips;
   if (S.profileTab === "saved") { const s = mySaved(); list = S.clips.filter(c => s.has(c.id)); }
   if (S.profileTab === "hyped") list = S.clips.filter(c => (c.hypes || []).some(h => h.u === u.id));
-  const tile = c => `<button data-open="${c.id}">${thumbMedia(c)}${(c.hypes || []).length ? `<span class="ghype">Hypé ×${c.hypes.length}</span>` : ""}<span class="gstat">${icon("heart")}${fmt(likeCount(c))}</span></button>`;
+  const tile = c => `<button data-open="${c.id}">${thumbMedia(c)}${(c.hypes || []).length ? `<span class="ghype">Hypé ×${c.hypes.length}</span>` : ""}<span class="gstat">${icon("play")}${fmt(c.views || 0)}</span></button>`;
   const emptyTxt = { clips: mine ? `Tu n'as encore rien publié. <button class="link" data-action="upload">Publier un clip</button>` : "Aucun clip pour l'instant.", saved: "Les clips que tu gardes apparaîtront ici.", hyped: mine ? "Les clips que tu hypes apparaîtront ici." : "Aucun clip hypé pour l'instant." }[S.profileTab];
   $("#profile").innerHTML = `
-    <div class="prof-head">${avatar(u, 96)}<div style="min-width:0"><h2>${esc(u.name)}</h2><div class="handle">@${esc(u.handle)}</div>
+    <div class="prof-head">${avatar(u, 96)}<div style="min-width:0"><h2>${esc(u.name)}${vb(u)}</h2><div class="handle">@${esc(u.handle)}</div>
       <div class="prof-actions">${mine ? `<button class="btn sec" data-action="editprof">Modifier le profil</button><button class="btn sec" data-action="account" aria-label="Compte">${"Compte"}</button>`
         : u === GONE ? "" : `<button class="btn ${isFollowing(S.session, u.id) ? "sec" : "primary"}" data-follow="${u.id}">${isFollowing(S.session, u.id) ? "Abonné" : "Suivre"}</button>${u.demo ? "" : `<button class="btn sec" id="pMsg">Message</button>`}`}</div></div></div>
     ${u.bio ? `<p class="bio">${esc(u.bio)}</p>` : mine ? `<p class="bio" style="color:var(--muted)">Ajoute une bio pour dire à quoi tu joues.</p>` : ""}
@@ -850,7 +898,7 @@ function openNewChat(mode = "new") {
 function renderNewChat() {
   const exclude = ncMode === "add" ? S.convos.find(c => c.id === S.convId).members : [S.session];
   const list = searchUsers($("#ncSearch").value, exclude).filter(u => !u.demo);
-  $("#ncList").innerHTML = list.length ? list.map(u => `<button class="urow ${ncPick.includes(u.id) ? "on" : ""}" data-pick="${u.id}">${avatar(u, 38)}<span class="t">${esc(u.name)}<small>@${esc(u.handle)}</small></span><span class="ck"></span></button>`).join("")
+  $("#ncList").innerHTML = list.length ? list.map(u => `<button class="urow ${ncPick.includes(u.id) ? "on" : ""}" data-pick="${u.id}">${avatar(u, 38)}<span class="t">${esc(u.name)}${vb(u)}<small>@${esc(u.handle)}</small></span><span class="ck"></span></button>`).join("")
     : `<p class="none">${S.users.length < 2 ? "Aucun autre joueur inscrit pour l'instant." : "Aucun joueur trouvé."}</p>`;
   $("#ncPicked").innerHTML = ncPick.map(id => `<span>${esc(userById(id).name)}</span>`).join("");
   $("#ncNameWrap").classList.toggle("hidden", ncMode === "add" || ncPick.length < 2);
@@ -924,7 +972,7 @@ function renderUpGames() {
   tilt(el);
 }
 function openUpload(gameId) {
-  upFile = null; upCat = null; upGame = gameId || null; upLimit = 35; $("#uTitle").value = ""; $("#uSearch").value = ""; $("#preview").style.display = "none"; $("#drop").style.display = ""; $("#file").value = "";
+  upFile = null; upCat = null; upGame = gameId || null; upLimit = 35; upPoster = ""; upPosterOwn = false; $("#coverPick").style.display = "none"; $("#uTitle").value = ""; $("#uSearch").value = ""; $("#preview").style.display = "none"; $("#drop").style.display = ""; $("#file").value = "";
   renderUpGames(); chipCats($("#uCats"), [], id => { upCat = id; checkUp(); }, true); checkUp(); open("upload");
 }
 $("#uGames").onclick = e => {
@@ -933,7 +981,23 @@ $("#uGames").onclick = e => {
   const c = e.target.closest(".cover"); if (!c) return; $$("#uGames .cover").forEach(x => x.classList.toggle("on", x === c)); upGame = c.dataset.id; checkUp();
 };
 $("#uSearch").addEventListener("input", () => { upLimit = 35; renderUpGames(); });
-function setFile(f) { if (!f || !f.type.startsWith("video/")) return toast("Choisis un fichier vidéo"); upFile = f; $("#pv").src = URL.createObjectURL(f); $("#preview").style.display = "block"; $("#drop").style.display = "none"; checkUp(); }
+function setFile(f) {
+  if (!f || !f.type.startsWith("video/")) return toast("Choisis un fichier vidéo");
+  upFile = f; upPoster = ""; upPosterOwn = false; const pv = $("#pv"); pv.src = URL.createObjectURL(f);
+  $("#preview").style.display = "block"; $("#drop").style.display = "none"; $("#coverPick").style.display = ""; $("#cpRange").value = 3; $("#cpImg").removeAttribute("src");
+  pv.addEventListener("loadeddata", () => { pv.currentTime = Math.min(.3, (pv.duration || 1) / 10); }, { once: true });
+  checkUp();
+}
+/* cover: any frame of the video (slider) or an imported image */
+let upPoster = "", upPosterOwn = false;
+function grabFrame() {
+  const pv = $("#pv"); if (!pv.videoWidth || upPosterOwn) return;
+  const W = Math.min(540, pv.videoWidth), H = Math.round(W * pv.videoHeight / pv.videoWidth), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  try { cv.getContext("2d").drawImage(pv, 0, 0, W, H); upPoster = cv.toDataURL("image/jpeg", .82); $("#cpImg").src = upPoster; } catch (e) {}
+}
+$("#pv").addEventListener("seeked", grabFrame);
+$("#cpRange").addEventListener("input", e => { const pv = $("#pv"); upPosterOwn = false; pv.pause(); if (pv.duration) pv.currentTime = e.target.value / 1000 * pv.duration; $("#cpOwn").classList.remove("on"); });
+$("#cpFile").onchange = e => cropImage(e.target.files[0], 540, 960).then(d => { upPoster = d; upPosterOwn = true; $("#cpImg").src = d; $("#cpOwn").classList.add("on"); }).catch(() => toast("Choisis une image"));
 function checkUp() { $("#uPost").disabled = !(upFile && upCat && upGame); }
 $("#file").onchange = e => setFile(e.target.files[0]);
 ["dragover", "dragenter"].forEach(ev => $("#drop").addEventListener(ev, e => { e.preventDefault(); $("#drop").classList.add("over"); }));
@@ -947,21 +1011,42 @@ async function prepareVideo(file, onProgress) {
   try { const r = await mod.compress(file, onProgress); if (r.droppedAudio) toast("Le son n'a pas pu être gardé sur ce navigateur"); return r.file; }
   catch (e) { if (e.message === "too_long") throw e; console.warn(e); if (file.size <= 45 * 1024 * 1024) return file; throw new Error("too_big"); }
 }
-$("#uPost").onclick = async () => {
-  const b = $("#uPost"); if (b.dataset.busy) return; b.dataset.busy = "1"; b.disabled = true;
-  const done = () => { delete b.dataset.busy; b.textContent = "Publier"; checkUp(); };
-  let file;
-  try { b.textContent = "Préparation…"; file = await prepareVideo(upFile, p => { b.textContent = `Compression… ${Math.round(p * 100)} %`; }); }
-  catch (e) { toast(e.message === "too_long" ? "Vidéo trop longue : 7 minutes maximum" : "Vidéo trop lourde pour ce navigateur. Essaie avec Chrome ou Safari à jour."); return done(); }
-  const c = { id: uuid(), uid: S.session, game: upGame, cat: upCat, cap: $("#uTitle").value.trim(), likes: [], hypes: [], cm: [], created: Date.now() };
-  if (cloud) {
-    b.textContent = "Envoi du clip…";
-    try { Object.assign(c, await cloud.uploadClip(S.session, c, file)); } catch (e) { toast(errMsg(e)); return done(); }
-  } else Object.assign(c, { blob: file, src: URL.createObjectURL(file) });
-  done();
-  S.clips.unshift(c); persistClip(c); learn(c, 1);
-  $("#pv").removeAttribute("src"); close("upload"); setView("feed"); toast("Clip publié");
+/* publishing runs in the background, like TikTok: the sheet closes at once and a small pill shows the progress */
+const UPJOBS = [];
+$("#uPost").onclick = () => {
+  if (!upFile) return; grabFrame();
+  const job = { file: upFile, poster: upPoster, meta: { id: uuid(), uid: S.session, game: upGame, cat: upCat, cap: $("#uTitle").value.trim() }, p: 0, stage: "Préparation", state: "run" };
+  UPJOBS.push(job); $("#pv").pause(); $("#pv").removeAttribute("src"); close("upload"); if (!FEEDS.includes(S.view)) setView("feed");
+  runUpload(job);
 };
+function renderUpPill() {
+  const el = $("#upPill"), j = UPJOBS[UPJOBS.length - 1]; if (!j) return el.classList.remove("show");
+  el.classList.add("show"); el.classList.toggle("err", j.state === "err"); el.classList.toggle("ok", j.state === "ok");
+  el.innerHTML = `${j.poster ? `<img src="${j.poster}" alt="">` : `<span class="ph">${icon("play")}</span>`}<span class="t">${j.state === "ok" ? "Clip publié" : j.state === "err" ? "Échec de l'envoi" : j.stage}<small>${j.state === "ok" ? "Touche pour le voir" : j.state === "err" ? esc(j.err || "Touche pour réessayer") : Math.round(j.p * 100) + " %"}</small></span>${j.state === "run" ? `<i style="--p:${j.p}"></i>` : ""}`;
+}
+$("#upPill").onclick = () => {
+  const j = UPJOBS[UPJOBS.length - 1]; if (!j) return;
+  if (j.state === "err") return runUpload(j);
+  if (j.state === "ok") { UPJOBS.pop(); renderUpPill(); S.single = j.meta.id; setView("single"); }
+};
+async function runUpload(job) {
+  job.state = "run"; job.p = 0; job.stage = "Préparation"; renderUpPill();
+  const set = (stage, p) => { job.stage = stage; job.p = p; renderUpPill(); };
+  try {
+    let file = job.file;
+    const big = file.size > 25 * 1024 * 1024;
+    file = await prepareVideo(file, p => set("Compression", p * .5));
+    const c = { ...job.meta, likes: [], hypes: [], cm: [], views: 0, created: Date.now() };
+    if (cloud) Object.assign(c, await cloud.uploadClip(S.session, c, file, job.poster, p => set("Envoi", (big ? .5 : 0) + p * (big ? .5 : 1))));
+    else Object.assign(c, { blob: file, src: URL.createObjectURL(file), poster: job.poster });
+    if (!clipById(c.id)) { S.clips.unshift(c); persistClip(c); learn(c, 1); }
+    job.state = "ok"; renderUpPill(); toast("Clip publié");
+    setTimeout(() => { if (UPJOBS[UPJOBS.length - 1] === job && job.state === "ok") { UPJOBS.pop(); renderUpPill(); } }, 6000);
+  } catch (e) {
+    job.state = "err"; job.err = e.message === "too_long" ? "Vidéo trop longue : 7 minutes maximum" : e.message === "too_big" ? "Vidéo trop lourde pour ce navigateur" : "Touche pour réessayer"; renderUpPill();
+  }
+}
+addEventListener("beforeunload", e => { if (UPJOBS.some(j => j.state === "run")) { e.preventDefault(); e.returnValue = ""; } });
 
 /* ================= auth ================= */
 let suAvatar = "", suPending = null;
@@ -973,7 +1058,7 @@ function showAuth(mode) {
   $("#su1Step").textContent = cloud ? "Ton profil · étape 1 sur 2" : "Étape 1 sur 2";
   const real = S.users.filter(u => !u.demo);
   if (!cloud && (mode === "list" || !mode) && real.length) {
-    $("#authList").innerHTML = real.map(u => `<button class="urow" data-login="${u.id}">${avatar(u, 44)}<span class="t">${esc(u.name)}<small>@${esc(u.handle)}</small></span></button>`).join("");
+    $("#authList").innerHTML = real.map(u => `<button class="urow" data-login="${u.id}">${avatar(u, 44)}<span class="t">${esc(u.name)}${vb(u)}<small>@${esc(u.handle)}</small></span></button>`).join("");
     $("#authAccounts").classList.remove("hidden");
   } else {
     suAvatar = ""; $("#suName").value = ""; $("#suHandle").value = ""; suRender();
@@ -1047,6 +1132,7 @@ async function sync() {
 }
 function afterSync() {
   if (!me()) return;
+  window.checkInvite?.();
   renderMe(); renderBadges(); renderSuggest(); renderTaste();
   const v = S.view;
   if (FEEDS.includes(v)) { const els = $$("#feed .clip"); if (!els.length) renderFeed(); else els.forEach(el => { const c = clipById(el.dataset.id); if (c) refreshClip(c); }); }
@@ -1132,6 +1218,11 @@ function renderGate() {
     step("Fais défiler et choisis « <b>Sur l'écran d'accueil</b> »", icon("addsq")), step("Ouvre <b>Respawn</b> depuis son icône", appIcon)];
   else steps = [step("Touche le menu <b>⋮</b> en haut à droite", icon("kebab"), true), step("Choisis « <b>Installer l'application</b> » ou « <b>Ajouter à l'écran d'accueil</b> »", icon("addsq")), step("Ouvre <b>Respawn</b> depuis son icône", appIcon)];
   $("#gateSteps").innerHTML = steps.join("");
+  const inv = (location.hash.match(/qg=([a-z0-9]+)/i) || [])[1] || (() => { try { return sessionStorage.getItem("rsp.invite"); } catch (e) {} })();
+  if (inv && !$("#gateInvite")) {
+    $("#gateSteps").insertAdjacentHTML("beforebegin", `<div class="gate-invite" id="gateInvite"><b>Tu es invité dans un QG</b><span>Une fois l'app ouverte : Social → QG → « Rejoindre avec un code »</span><button class="btn sec" id="gateCode">Copier le code ${esc(inv)}</button></div>`);
+    $("#gateCode").onclick = () => { navigator.clipboard?.writeText(inv).then(() => toast("Code copié"), () => {}); };
+  }
   $$("#gateSteps .n").forEach((n, i) => n.textContent = i + 1);
   $("#gateArrow").classList.toggle("hidden", !(isIOS && /iPhone/.test(UA) && !/CriOS|FxiOS|EdgiOS/.test(UA) && !inAppBrowser));
   $("#gateInstall").classList.toggle("hidden", !installPrompt);

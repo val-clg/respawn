@@ -74,10 +74,9 @@ async function renderHub() {
     ${SOC.hub.about ? `<p class="hub-about">${esc(SOC.hub.about)}</p>` : ""}
     ${member ? "" : `<button class="btn primary wide" data-soc="joinhub">Rejoindre ce QG</button>`}
     <h4 class="label">Salons textuels</h4>
-    <div class="chan-list">${text.map(c => `<button class="chan" data-chan="${c.id}"><span class="hash">#</span>${esc(c.name)}</button>`).join("")}</div>
+    <div class="chan-list">${text.map(c => `<button class="chan" data-chan="${c.id}"><span class="hash">#</span>${esc(c.name)}</button>`).join("")}${["owner", "mod"].includes(role) ? `<button class="chan add" data-soc="newchan" data-kind="text"><span class="hash">+</span>Salon textuel</button>` : ""}</div>
     <h4 class="label">Salons vocaux</h4>
-    <div class="chan-list">${voice.map(c => `<button class="chan voice ${Voice.chan?.id === c.id ? "live" : ""}" data-chan="${c.id}">${icon("sound")}${esc(c.name)}<span class="vc-people" data-vc="${c.id}"></span></button>`).join("")}</div>
-    ${["owner", "mod"].includes(role) ? `<button class="link" data-soc="newchan">+ Ajouter un salon</button>` : ""}
+    <div class="chan-list">${voice.map(c => `<button class="chan voice ${Voice.chan?.id === c.id ? "live" : ""}" data-chan="${c.id}">${icon("sound")}${esc(c.name)}<span class="vc-people" data-vc="${c.id}"></span></button>`).join("")}${["owner", "mod"].includes(role) ? `<button class="chan add" data-soc="newchan" data-kind="voice"><span class="hash">+</span>Salon vocal</button>` : ""}</div>
     <h4 class="label">Membres</h4>
     <div class="people">${memberIds.slice(0, 30).map(m => { const u = userById(m.uid); return `<button data-user="${u.id}">${avatar(u, 48)}<span>${m.role === "owner" ? "👑 " : ""}@${esc(u.handle)}</span></button>`; }).join("")}</div>`;
   Voice.peek(voice);
@@ -154,7 +153,7 @@ async function joinHub() {
   catch (e) { toast(errMsg(e)); }
 }
 $("#jcGo").onclick = async () => {
-  const code = $("#jcCode").value.trim(); if (!code) return;
+  const raw = $("#jcCode").value.trim(), code = (raw.match(/qg=([a-z0-9]+)/i) || raw.match(/code\s*:\s*([a-z0-9]+)/i) || [, raw.split(/\s+/).pop()])[1]; if (!code) return;
   try { const id = await q(sb().rpc("join_hub_by_code", { code })); close("joincode"); await loadHubs(); openHub(id); toast("QG rejoint"); }
   catch (e) { toast(/bad_code/.test(e.message) ? "Ce code ne correspond à aucun QG" : errMsg(e)); }
 };
@@ -166,7 +165,7 @@ function openHubMenu() {
   if (owner) { $("#hmName").value = h.name; $("#hmAbout").value = h.about; $("#hmPublic").checked = h.is_public; }
   open("hubmenu");
 }
-$("#hmCopy").onclick = () => { const h = SOC.hub; navigator.clipboard?.writeText(`Rejoins mon QG « ${h.name} » sur Respawn : ${location.origin}${location.pathname}#qg=${h.invite_code}`).catch(() => {}); toast("Invitation copiée"); };
+$("#hmCopy").onclick = () => { const h = SOC.hub; navigator.clipboard?.writeText(`Rejoins mon QG « ${h.name} » sur Respawn : ${location.origin}${location.pathname}#qg=${h.invite_code}\nCode : ${h.invite_code}`).catch(() => {}); toast("Invitation copiée"); };
 $("#hmSave").onclick = async () => {
   try { await q(sb().from("hubs").update({ name: $("#hmName").value.trim(), about: $("#hmAbout").value.trim(), is_public: $("#hmPublic").checked }).eq("id", SOC.hub.id)); close("hubmenu"); toast("QG mis à jour"); renderHub(); }
   catch (e) { toast(errMsg(e)); }
@@ -509,14 +508,19 @@ document.addEventListener("click", e => {
     if (a === "joincode") { $("#jcCode").value = ""; open("joincode"); }
     if (a === "joinhub") joinHub();
     if (a === "hubmenu") openHubMenu();
-    if (a === "newchan") { $("#ncnName").value = ""; $("#ncnVoice").checked = false; open("newchan"); }
+    if (a === "newchan") { const v = t.dataset.kind === "voice"; $("#ncnName").value = ""; $("#ncnVoice").checked = v; $("#newchan h2").textContent = v ? "Nouveau salon vocal" : "Nouveau salon textuel"; $("#ncnName").placeholder = v ? "Général" : "stratégies"; open("newchan"); setTimeout(() => $("#ncnName").focus(), 300); }
     if (a === "newlobby") { if (!cloud) return toast("Disponible quand Respawn est relié au serveur"); openNewLobby(); }
   }
 });
 $("#lobbySearch").addEventListener("input", () => { clearTimeout(renderLobbies.t); renderLobbies.t = setTimeout(renderLobbies, 250); });
 // lien d'invitation : …/#qg=code
-addEventListener("load", () => setTimeout(async () => {
-  const m = location.hash.match(/qg=([a-z0-9]+)/i); if (!m || !cloud || !me()) return;
-  history.replaceState(null, "", location.pathname);
-  try { const id = await q(sb().rpc("join_hub_by_code", { code: m[1] })); await loadHubs(); openHub(id); toast("Bienvenue dans le QG"); } catch (e) { toast("Lien d'invitation invalide"); }
-}, 2500));
+// the code is kept until the user is signed in and the server is ready, then the QG opens
+(function () { const m = location.hash.match(/qg=([a-z0-9]+)/i); if (m) { try { sessionStorage.setItem("rsp.invite", m[1]); } catch (e) {} history.replaceState(null, "", location.pathname + location.search); } })();
+addEventListener("hashchange", () => { const m = location.hash.match(/qg=([a-z0-9]+)/i); if (!m) return; try { sessionStorage.setItem("rsp.invite", m[1]); } catch (e) {} history.replaceState(null, "", location.pathname + location.search); window.checkInvite(); });
+window.checkInvite = async () => {
+  let code; try { code = sessionStorage.getItem("rsp.invite"); } catch (e) {} if (!code || !cloud || !me() || window.checkInvite.busy) return;
+  window.checkInvite.busy = true;
+  try { const id = await q(sb().rpc("join_hub_by_code", { code })); sessionStorage.removeItem("rsp.invite"); await loadHubs(); openHub(id); toast("Bienvenue dans le QG"); }
+  catch (e) { sessionStorage.removeItem("rsp.invite"); toast("Ce lien d'invitation ne marche plus"); }
+  finally { window.checkInvite.busy = false; }
+};
