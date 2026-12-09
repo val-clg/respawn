@@ -278,6 +278,9 @@ function markSeen(id) {
   SEEN[id] = Date.now(); clearTimeout(markSeen.t);
   markSeen.t = setTimeout(() => { const cut = Date.now() - 7 * DAY; for (const k in SEEN) if (SEEN[k] < cut) delete SEEN[k]; store.set("seen", SEEN); }, 1500);
 }
+/* tapping "Pour toi" always reloads the feed and starts on a different clip than the one on screen */
+let lastTop = null, wantFresh = false;
+function freshFeed() { if (active) markSeen(active.dataset.id); SESSION = Math.floor(Math.random() * 1e9); wantFresh = true; }
 function reshuffle() { SESSION = Math.floor(Math.random() * 1e9); if (S.view === "feed") renderFeed(); }
 let hiddenAt = 0;
 document.addEventListener("visibilitychange", () => {
@@ -389,6 +392,12 @@ function setMuted(m) {
 function renderFeed() {
   $("#newPill")?.classList.remove("show");
   const feed = $("#feed"), list = feedList();
+  if (S.view === "feed") {
+    const cur = active?.dataset.id;
+    if (wantFresh && list.length > 1) { for (const id of [cur, lastTop]) { const i = list.findIndex(c => c.id === id); if (i >= 0 && i < 2) list.push(...list.splice(i, 1)); } }
+    if (wantFresh) { feed.classList.remove("refresh"); void feed.offsetWidth; feed.classList.add("refresh"); }
+    wantFresh = false; lastTop = list[0]?.id ?? null;
+  }
   if (active) leaveClip(active); io.disconnect(); active = null;
   feed.classList.toggle("filtered", S.view === "results" || S.view === "single");
   feed.innerHTML = list.length ? list.map(clipHTML).join("") : emptyHTML();
@@ -571,7 +580,6 @@ $("#shSend").onclick = () => {
 /* ================= navigation ================= */
 const FEEDS = ["feed", "following", "results", "single"];
 function setView(v, opts = {}) {
-  if (v === "feed" && S.view === "feed" && !opts.keep) { SESSION = Math.floor(Math.random() * 1e9); }  // tapping "Pour toi" again gives a fresh mix
   if (v === "me") { S.profileUid = S.session; S.profileTab = "clips"; v = "profile"; }
   if (!["results", "single"].includes(v) && FEEDS.concat("explore").includes(v)) S.prev = v;
   S.view = v;
@@ -605,7 +613,7 @@ document.addEventListener("click", e => {
   let t;
   if ((t = e.target.closest("[data-follow]"))) { e.stopPropagation(); return toggleFollow(t.dataset.follow); }
   if ((t = e.target.closest("[data-user]"))) { const id = t.dataset.user; if (id === "gone") return; close("comments"); close("groupinfo"); return openProfile(id); }
-  if ((t = e.target.closest("[data-view]"))) return setView(t.dataset.view);
+  if ((t = e.target.closest("[data-view]"))) { if (t.dataset.view === "feed") freshFeed(); return setView(t.dataset.view); }
   if ((t = e.target.closest("[data-action]"))) {
     const a = t.dataset.action;
     if (a === "upload") return openUpload(); if (a === "addgame") return openAddGame(); if (a === "account") return open("account");

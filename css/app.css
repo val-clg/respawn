@@ -597,3 +597,7 @@ h2 .vbadge{width:20px;height:20px;vertical-align:-3px}
 .gate-invite span{color:var(--muted);font-size:13px}.gate-invite .btn{margin-top:6px}
 /* boutons d'ajout de salons */
 .chan.add{color:var(--muted);border-style:dashed}
+
+/* petit effet quand le fil se recharge */
+#feed.refresh .clip:first-child .player{animation:feedIn .45s var(--ease) both}
+@keyframes feedIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
