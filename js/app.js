@@ -323,26 +323,34 @@ function feedList() {
   if (S.view === "results") { const f = S.filter; return all.filter(c => (!f.games.length || f.games.includes(c.game)) && (!f.cats.length || f.cats.includes(c.cat))).sort((a, b) => b.created - a.created); }
   return forYou(all).slice(0, 90);
 }
+// clip rank: Hype makes a clip climb, like loot rarity
+const TIERS = [["commun", "Commun", 0], ["rare", "Rare", 1], ["epique", "Épique", 5], ["legendaire", "Légendaire", 15]];
+function tierOf(c) { const h = (c.hypes || []).length; let t = TIERS[0]; for (const x of TIERS) if (h >= x[2]) t = x; return t; }
+const BUBBLE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>`;
 function clipHTML(c) {
-  const g = gameById(c.game), u = userById(c.uid), mine = c.uid === S.session, liked = (c.likes || []).includes(S.session), hyped = (c.hypes || []).some(h => h.u === S.session), hc = (c.hypes || []).length;
-  return `<section class="clip" data-id="${c.id}">
+  const g = gameById(c.game), u = userById(c.uid), mine = c.uid === S.session, liked = (c.likes || []).includes(S.session), hyped = (c.hypes || []).some(h => h.u === S.session), hc = (c.hypes || []).length, t = tierOf(c), nc = (c.cm || []).length;
+  return `<section class="clip t-${t[0]}" data-id="${c.id}">
     <div class="player${c.demo ? " portrait" : ""}">
       ${c.demo ? `<video data-src="${c.src}" poster="${c.poster}" ${S.muted ? "muted" : ""} loop playsinline preload="none"></video>` : `<video src="${c.src}" ${c.poster ? `poster="${c.poster}"` : ""} ${S.muted ? "muted" : ""} loop playsinline preload="metadata"></video>`}
       <div class="shade"></div>
+      <div class="ctop"><span class="tier">◆ ${t[1]}</span><button class="gchip" data-game="${g.id}"><span class="mini">${art(g)}</span><span class="gn">${esc(g.name)}</span></button></div>
       <button class="sound" data-sound aria-label="Son">${icon(S.muted ? "muted" : "sound")}</button>
       <span class="paused-ic">${icon("play")}</span>
-      <div class="meta">
-        <div class="who"><button class="u" data-user="${u.id}">${avatar(u, 34)}<span>@${esc(u.handle)}${vb(u)}</span></button>${mine || u === GONE ? "" : `<button class="follow-btn ${isFollowing(S.session, u.id) ? "on" : ""}" data-follow="${u.id}">${isFollowing(S.session, u.id) ? "Abonné" : "Suivre"}</button>`}</div>
-        ${c.cap ? `<p class="cap">${esc(c.cap)}</p>` : ""}
-        <div class="tags">${hc ? `<span class="tag hyped">${icon("bolt")}Hypé ×${hc}</span>` : ""}<span class="tag cat">${esc(catById(c.cat).name)}</span><button class="tag game" data-game="${g.id}"><span class="mini">${art(g)}</span>${esc(g.name)}</button><span class="tag">${ago(c.created)}</span></div>
-      </div>
-      <div class="rail">
-        <button data-like class="${liked ? "liked" : ""}" aria-label="J'aime"><span class="ic">${icon("heart")}</span><span class="n">${fmt(likeCount(c))}</span></button>
-        <button data-comments aria-label="Commentaires"><span class="ic">${icon("chat")}</span><span class="n">${fmt((c.cm || []).length)}</span></button>
-        <button data-hype class="${hyped ? "hyped" : ""}" aria-label="Hype"><span class="ic">${icon("bolt")}</span><span class="n">${hc ? fmt(hc) : "Hype"}</span></button>
-        <button data-save class="${mySaved().has(c.id) ? "saved" : ""}" aria-label="Garder"><span class="ic">${icon("save")}</span>Garder</button>
-        <button data-share aria-label="Partager"><span class="ic">${icon("share")}</span>Partager</button>
-        ${mine ? `<button data-del aria-label="Supprimer"><span class="ic">${icon("trash")}</span>Suppr.</button>` : ""}
+      <div class="cbot">
+        <div class="meta">
+          <div class="who"><button class="u" data-user="${u.id}">${avatar(u, 26)}<span>@${esc(u.handle)}${vb(u)}</span></button>${mine || u === GONE ? "" : `<button class="follow-btn ${isFollowing(S.session, u.id) ? "on" : ""}" data-follow="${u.id}">${isFollowing(S.session, u.id) ? "Abonné" : "Suivre"}</button>`}</div>
+          ${c.cap ? `<p class="cap">${esc(c.cap)}</p>` : ""}
+          <div class="stats">${fmt(c.views || 0)} vues · ${fmt(likeCount(c))} ♥ · ${fmt(hc)} hype · ${esc(catById(c.cat).name)}</div>
+        </div>
+        <div class="acts">
+          <button data-like class="${liked ? "liked" : ""}" aria-label="J'aime"><span class="ic">${icon("heart")}</span></button>
+          <button data-comments aria-label="${nc} commentaire${nc > 1 ? "s" : ""}"><span class="ic bub">${BUBBLE}<b>${nc > 999 ? fmt(nc) : nc}</b></span></button>
+          <button data-hype class="${hyped ? "hyped" : ""}" aria-label="Hype"><span class="ic">${icon("bolt")}</span></button>
+          <button class="x ${mySaved().has(c.id) ? "saved" : ""}" data-save aria-label="Garder"><span class="ic">${icon("save")}</span></button>
+          <button class="x" data-share aria-label="Partager"><span class="ic">${icon("share")}</span></button>
+          ${mine ? `<button class="x" data-del aria-label="Supprimer"><span class="ic">${icon("trash")}</span></button>` : ""}
+          <button data-more aria-label="Plus d'actions"><span class="ic">${icon("dots")}</span></button>
+        </div>
       </div>
       <div class="bar" data-seek><i></i><span class="seek-t"></span></div>
     </div>
@@ -412,8 +420,11 @@ function renderFeed() {
 function popBtn(c, k, on) { if (on) $(`#feed .clip[data-id="${c.id}"] [data-${k}]`)?.classList.add("pop"); }
 function refreshClip(c) { // re-render one clip in place without losing scroll
   const el = $(`#feed .clip[data-id="${c.id}"]`); if (!el) return;
-  const rail = new DOMParser().parseFromString(clipHTML(c), "text/html").querySelector(".clip");
-  el.querySelector(".rail").replaceWith(rail.querySelector(".rail")); el.querySelector(".tags").replaceWith(rail.querySelector(".tags"));
+  const n = new DOMParser().parseFromString(clipHTML(c), "text/html").querySelector(".clip"), was = TIERS.findIndex(x => el.classList.contains("t-" + x[0])), now = TIERS.indexOf(tierOf(c)), more = el.querySelector(".acts")?.classList.contains("more");
+  for (const k of [".ctop", ".stats", ".acts"]) el.querySelector(k)?.replaceWith(n.querySelector(k));
+  if (more) el.querySelector(".acts").classList.add("more");
+  TIERS.forEach(x => el.classList.toggle("t-" + x[0], x === TIERS[now]));
+  if (now > was && was >= 0) { const p = el.querySelector(".player"); p.classList.remove("rankup"); void p.offsetWidth; p.classList.add("rankup"); setTimeout(() => { if (tierOf(c) === TIERS[now]) toast(`Clip passé ${TIERS[now][1]}`); }, 900); }
 }
 (function loop() { if (active) { const v = active.querySelector("video"), b = active.querySelector(".bar i"), c = clipById(active.dataset.id);
   if (v && b && c) { const st = c.start || 0, en = c.end || v.duration; if (en) b.style.width = Math.max(0, Math.min(100, (v.currentTime - st) / (en - st) * 100)) + "%"; } } requestAnimationFrame(loop); })();
@@ -514,12 +525,13 @@ $("#feed").addEventListener("click", e => {
     remote(!c.demo && cloud?.save(c.id, S.session, on), () => { toggleIn(list, c.id); b.classList.toggle("saved", !on); }); return toast(on ? "Ajouté à tes clips gardés" : "Retiré"); }
   if (e.target.closest("[data-share]")) return openShare(c);
   if (e.target.closest("[data-game]")) { const id = e.target.closest("[data-game]").dataset.game; S.filter = { games: [id], cats: [] }; S.ex = { games: [id], cats: [] }; return setView("results"); }
+  if ((b = e.target.closest("[data-more]"))) return b.closest(".acts").classList.toggle("more");
   if (e.target.closest("[data-del]")) { if (!confirm("Supprimer ce clip ? Il sera effacé pour tout le monde.")) return; deleteClip(c); renderFeed(); return toast("Clip supprimé"); }
-  if (e.target.closest(".rail,.meta,[data-seek]")) return;
+  if (e.target.closest(".acts,.meta,.ctop,[data-seek]")) return;
   if (v.paused) { v.play().catch(() => {}); pl.classList.remove("is-paused"); } else { v.pause(); pl.classList.add("is-paused"); }
 });
 $("#feed").addEventListener("dblclick", e => {
-  const sec = e.target.closest(".clip"); if (!sec || e.target.closest(".rail,.sound,.meta,[data-seek]")) return; const c = clipById(sec.dataset.id);
+  const sec = e.target.closest(".clip"); if (!sec || e.target.closest(".acts,.sound,.meta,.ctop,[data-seek]")) return; const c = clipById(sec.dataset.id);
   sec.querySelector("video").play().catch(() => {}); sec.querySelector(".player").classList.remove("is-paused");
   if (!(c.likes || []).includes(S.session)) toggleLike(c, e.clientX, e.clientY); else window.fx3d?.burst(e.clientX, e.clientY, "like");
 });
