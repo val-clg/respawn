@@ -118,7 +118,7 @@ const isFollowing = (a, b) => allFollows().some(f => f.from === a && f.to === b)
 const followers = uid => allFollows().filter(f => f.to === uid).length;
 const followingCount = uid => allFollows().filter(f => f.from === uid).length;
 const isDemo = id => !!userById(id).demo;
-const vb = u => u?.verified ? `<svg class="vbadge" viewBox="0 0 24 24" aria-label="Compte certifié"><path d="M12 1.8l2.5 1.9 3.1-.2 1 3 2.6 1.8-1 3 1 3-2.6 1.8-1 3-3.1-.2-2.5 1.9-2.5-1.9-3.1.2-1-3-2.6-1.8 1-3-1-3 2.6-1.8 1-3 3.1.2z"/><path d="M8 12.4l2.7 2.7L16.3 9.4" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>` : "";
+const vb = u => u?.verified ? `<svg class="vbadge" viewBox="0 0 24 24" aria-label="Compte certifié"><path d="M12 1.8l2.5 1.9 3.1-.2 1 3 2.6 1.8-1 3 1 3-2.6 1.8-1 3-3.1-.2-2.5 1.9-2.5-1.9-3.1.2-1-3-2.6-1.8 1-3-1-3 2.6-1.8 1-3 3.1.2z"/><path d="M8 12.4l2.7 2.7L16.3 9.4" fill="none" stroke="#0b0b0d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>` : "";
 const mySaved = () => new Set(S.saved[S.session] || []);
 const myTaste = () => { const t = (S.taste[S.session] ||= { games: {}, cats: {} }); t.tags ||= {}; return t; };
 

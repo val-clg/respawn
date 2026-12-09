@@ -23,8 +23,8 @@ function needServer(el, what) {
     ? `<div class="empty"><h2>Mise à jour du serveur nécessaire</h2><p>Les ${what} ont besoin d'une petite mise à jour de la base de données. Lance le fichier <b>supabase/02-qg-lobbies.sql</b> dans Supabase (SQL Editor), puis recharge l'app.</p></div>`
     : `<div class="empty"><h2>Connexion requise</h2><p>Les ${what} fonctionnent quand Klutchy est relié au serveur.</p></div>`;
 }
-const hubIcon = (h, s = 48) => `<span class="hub-ic" style="--s:${s}px;--c:${h.color || "#9146ff"}">${h.icon_url ? `<img src="${h.icon_url}" alt="">` : esc((h.name || "?").trim().slice(0, 2).toUpperCase())}</span>`;
-const HUB_COLORS = ["#9146ff", "#ff4d5e", "#ffb020", "#22c55e", "#0ea5e9", "#f472b6", "#14b8a6", "#64748b"];
+const hubIcon = (h, s = 48) => `<span class="hub-ic" style="--s:${s}px;--c:${h.color || "#3f3f46"}">${h.icon_url ? `<img src="${h.icon_url}" alt="">` : esc((h.name || "?").trim().slice(0, 2).toUpperCase())}</span>`;
+const HUB_COLORS = ["#3f3f46", "#ff4d5e", "#ffb020", "#22c55e", "#0ea5e9", "#f472b6", "#14b8a6", "#64748b"];
 
 /* ================= QG ================= */
 async function loadHubs() {
@@ -457,7 +457,7 @@ const INTROS = {
   explore: ["compass", "Explorer", "Choisis précisément ce que tu veux voir.", ["Près de 1 000 jeux, avec filtres par genre.", "Sélectionne des jeux et des types de clips, puis « Voir les clips ».", "Ton jeu manque ? Tu peux l'ajouter."]],
   lobbies: ["users", "Lobbies", "Trouve des joueurs pour une partie, maintenant ou plus tard.", ["Crée un lobby : jeu, mode (1v1, squad…), plateforme et nombre de places.", "Les autres le rejoignent jusqu'à ce qu'il soit complet.", "Dans le lobby, vous voyez vos identifiants de jeu et vous discutez pour vous inviter."]],
   hubs: ["msg", "QG", "Tes serveurs, comme sur Discord.", ["Un QG regroupe des salons textuels (#général, #clips…) et des salons vocaux.", "Crée le tien, public ou privé avec un code d'invitation.", "Le QG officiel Klutchy est ouvert à tous."]],
-  voice: ["sound", "Salon vocal", "Tu parles en direct avec les autres membres.", ["Coupe ton micro ou le son avec les boutons du bas.", "Tu peux continuer à naviguer : la barre violette te garde connecté.", "Jusqu'à 8 personnes par salon vocal."]],
+  voice: ["sound", "Salon vocal", "Tu parles en direct avec les autres membres.", ["Coupe ton micro ou le son avec les boutons du bas.", "Tu peux continuer à naviguer : la barre en haut te garde connecté.", "Jusqu'à 8 personnes par salon vocal."]],
   messages: ["msg", "Messages", "Tes discussions privées et tes groupes.", ["Écris à un joueur depuis son profil ou avec le crayon.", "Crée un groupe et renomme-le quand tu veux.", "Partage un clip dans une discussion depuis le bouton Partager."]],
 };
 const Intro = {
