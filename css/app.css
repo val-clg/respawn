@@ -601,3 +601,45 @@ h2 .vbadge{width:20px;height:20px;vertical-align:-3px}
 /* petit effet quand le fil se recharge */
 #feed.refresh .clip:first-child .player{animation:feedIn .45s var(--ease) both}
 @keyframes feedIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+
+/* ===== Menu du bas façon manette Klutchy ===== */
+.tabbar.pad{height:calc(78px + var(--bottom));border-top:0;background:transparent;padding:10px 14px var(--bottom);align-items:center;overflow:visible;isolation:isolate}
+.pad-body,.pad-grip{position:absolute;z-index:-1;background:
+  radial-gradient(120% 90% at 30% 0%,rgba(214,160,255,.38),transparent 55%),
+  radial-gradient(90% 120% at 85% 110%,rgba(80,230,200,.16),transparent 60%),
+  linear-gradient(180deg,#4a2a73 0%,#2a1846 45%,#160c26 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 -14px 24px rgba(0,0,0,.45)}
+.pad-body{left:22%;right:22%;top:16px;bottom:-30px;border-radius:30px 30px 0 0;z-index:-1;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22)}
+.pad-grip{z-index:-2}
+.pad-grip{top:4px;bottom:-60px;width:40%;border-radius:46% 46% 30% 30%/34% 34% 30% 30%}
+.pad-grip.l{left:-2px}.pad-grip.r{right:-2px}
+.pad-bump{position:absolute;z-index:-3;top:-1px;width:24%;height:16px;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,#5d3a8c,#2b1847);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.pad-bump.l{left:7%;transform:rotate(-4deg)}.pad-bump.r{right:7%;transform:rotate(4deg)}
+.tabbar.pad::before{content:"";position:absolute;inset:4px -2px auto;height:40px;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 100% at 50% 0%,rgba(145,70,255,.35),transparent 70%);filter:blur(10px)}
+.tabbar.pad button{gap:4px;font-size:9.5px;font-weight:700;letter-spacing:.02em;color:rgba(235,225,255,.62);padding:0 2px;min-width:54px;--c:#3ee08f}
+.tabbar.pad button[data-view="lobbies"]{--c:#ffa24a}
+.tabbar.pad button[data-view="hubs"]{--c:#55c8ff}
+.tabbar.pad button[data-view="me"]{--c:#ff62b0}
+.tabbar.pad button:not(.plus) svg{width:38px;height:38px;padding:9px;border-radius:50%;color:var(--c);opacity:.78;
+  background:radial-gradient(circle at 38% 30%,#4d3570,#1b1029 70%);
+  box-shadow:0 3px 0 #0b0614,0 4px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .18s var(--ease),box-shadow .18s,opacity .18s}
+.tabbar.pad button.on{color:#fff}
+.tabbar.pad button.on:not(.plus) svg{opacity:1;transform:translateY(2px);
+  box-shadow:0 1px 0 #0b0614,0 0 16px color-mix(in srgb,var(--c) 70%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--c) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}
+.tabbar.pad button:not(.plus):active svg{transform:translateY(3px) scale(.95);box-shadow:0 0 0 #0b0614,inset 0 2px 4px rgba(0,0,0,.5)}
+.tabbar.pad .plus{width:60px;height:60px;min-width:0;padding:0;margin-top:-26px;border-radius:50%;border:3px solid transparent;color:#fff;
+  background:radial-gradient(circle at 40% 28%,#4a2c70,#150b22 72%) padding-box,conic-gradient(from 210deg,#b36bff,#ff4fa0,#ffb36b,#7cf0d4,#b36bff) border-box;
+  box-shadow:0 0 26px rgba(190,100,255,.6),0 6px 0 #0b0614,0 10px 18px rgba(0,0,0,.5);animation:padGlow 3.2s ease-in-out infinite}
+.tabbar.pad .plus svg{width:26px;height:26px;filter:drop-shadow(0 0 6px rgba(255,140,220,.8))}
+.tabbar.pad .plus:active{transform:translateY(4px);box-shadow:0 0 30px rgba(190,100,255,.8),0 2px 0 #0b0614}
+@keyframes padGlow{50%{box-shadow:0 0 38px rgba(255,90,180,.7),0 6px 0 #0b0614,0 10px 18px rgba(0,0,0,.5)}}
+.pad-leds{position:absolute;left:50%;bottom:calc(var(--bottom) + 7px);transform:translateX(-50%);display:flex;gap:6px;pointer-events:none}
+.pad-leds i{width:5px;height:5px;border-radius:50%;background:#2c3a35;box-shadow:inset 0 1px 1px rgba(0,0,0,.6);transition:background .25s,box-shadow .25s}
+.pad-leds i.on{background:#5dffb0;box-shadow:0 0 6px #5dffb0,0 0 12px rgba(93,255,176,.6)}
+.pad-sticker{position:absolute;left:12px;top:2px;z-index:2;pointer-events:none;font:italic 900 12px/1 system-ui,sans-serif;letter-spacing:-.02em;
+  color:#ffd23f;-webkit-text-stroke:1.2px #3a0d4f;paint-order:stroke fill;transform:rotate(-12deg);
+  text-shadow:2px 2px 0 #ff4fa0,0 0 10px rgba(255,210,63,.45)}
+.tabbar.pad .badge{top:-3px;right:4px}
+@media (prefers-reduced-motion:reduce){.tabbar.pad .plus{animation:none}}

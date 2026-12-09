@@ -585,6 +585,7 @@ function setView(v, opts = {}) {
   S.view = v;
   const tab = v === "results" ? "explore" : v === "single" ? S.prev : v === "profile" && S.profileUid === S.session ? "me" : v;
   $$("[data-view]").forEach(b => { if (b.closest(".nav,.tabbar,.topbar,.seg")) b.classList.toggle("on", b.dataset.view === tab || (b.dataset.also || "").split(",").includes(tab)); });
+  { const tb = $$(".tabbar [data-view]"), i = tb.findIndex(b => b.classList.contains("on")); $$(".pad-leds i").forEach((l, j) => l.classList.toggle("on", j === i)); }
   const isFeed = FEEDS.includes(v), isInbox = ["activity", "messages", "hubs"].includes(v);
   $$(".spage").forEach(el => el.classList.toggle("hidden", el.id !== "p-" + v));
   $("#search").classList.toggle("hidden", v !== "search"); if (v === "search") { renderSearch(); setTimeout(() => $("#sInput").focus(), 30); }
